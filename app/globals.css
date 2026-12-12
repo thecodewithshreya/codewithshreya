@@ -1472,3 +1472,57 @@ html.light .compiler-dark .button-secondary {
   background-color: #ffffff;
   color: #1f2937;
 }
+
+/* AI tutor answers (components/ai-help.tsx) reuse the article renderer at a
+   smaller, chat-like scale. */
+.ai-answer {
+  font-size: 0.9rem;
+  line-height: 1.7;
+}
+
+.ai-answer > * + * {
+  margin-top: 0.75rem;
+}
+
+.ai-answer h2 {
+  margin-top: 1.25rem;
+  font-size: 1.05rem;
+}
+
+.ai-answer pre {
+  padding: 0.9rem;
+  font-size: 0.8rem;
+}
+
+.ai-answer .code-block pre {
+  padding-right: 5.5rem;
+}
+
+/* Inside the compiler the answer follows the compiler's own theme. */
+.compiler-light .ai-answer {
+  color: #374151;
+}
+
+.compiler-light .ai-answer h2,
+.compiler-light .ai-answer strong,
+.compiler-light .ai-answer th {
+  color: #111827;
+}
+
+.compiler-light .ai-answer :not(pre) > code {
+  color: #4338ca;
+}
+
+html.light .compiler-dark .ai-answer {
+  color: #d1d5db;
+}
+
+html.light .compiler-dark .ai-answer h2,
+html.light .compiler-dark .ai-answer strong,
+html.light .compiler-dark .ai-answer th {
+  color: #f3f4f6;
+}
+
+html.light .compiler-dark .ai-answer :not(pre) > code {
+  color: #c7d2fe;
+}

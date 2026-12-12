@@ -1,6 +1,8 @@
 import type { MetadataRoute } from "next";
 import { articles } from "@/lib/data";
 import { getDynamicSitemapEntries } from "@/lib/dynamic-content";
+import { getPracticeQuestions } from "@/lib/pyq-content";
+import { countByChapter } from "@/lib/pyq-practice";
 import { staticQuizzes } from "@/lib/quizzes";
 import { subjects } from "@/lib/subjects";
 
@@ -106,8 +108,23 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.7,
   }));
 
+  // Topic-wise PYQ practice: only subjects and chapters that have questions.
+  const practiceCounts = countByChapter(await getPracticeQuestions());
+  const practiceChapters = Object.keys(practiceCounts);
+  const practiceRoutes: MetadataRoute.Sitemap = [
+    "/pyq/practice",
+    ...new Set(practiceChapters.map((chapter) => `/pyq/practice/${chapter.split("/")[0]}`)),
+    ...practiceChapters.map((chapter) => `/pyq/practice/${chapter}`),
+  ].map((path) => ({
+    url: `${baseUrl}${path}`,
+    lastModified,
+    changeFrequency: "weekly",
+    priority: path === "/pyq/practice" ? 0.8 : 0.6,
+  }));
+
   return [
     ...staticRoutes,
+    ...practiceRoutes,
     ...articleRoutes,
     ...dynamicArticleRoutes,
     ...quizRoutes,

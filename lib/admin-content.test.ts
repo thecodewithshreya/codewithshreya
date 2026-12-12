@@ -28,6 +28,15 @@ vi.mock("@/lib/prisma", () => ({
       },
     },
     dynamicPyqPaper: { findMany: async () => [] },
+    dynamicPyqQuestionSet: {
+      findMany: async () => [
+        {
+          id: "s1",
+          chapter: "operating-systems/deadlock",
+          items: [{ type: "nat", question: "K?", range: [2, 2], paper: "GATE CSE 2018", year: 2018, marks: 1 }],
+        },
+      ],
+    },
   }),
 }));
 
@@ -44,5 +53,6 @@ describe("getAdminContent", () => {
     expect(content.articles.map((article) => article.title)).toEqual(["Admin article"]);
     expect(content.quizzes).toEqual([]);
     expect(content.unavailable).toEqual(["quiz"]);
+    expect(content.practice.map((set) => set.items.map((item) => item.id))).toEqual([["s1-0"]]);
   });
 });

@@ -1,9 +1,10 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import Script from "next/script";
 import "./globals.css";
 import { Footer } from "@/components/footer";
 import { Navbar } from "@/components/navbar";
+import { ServiceWorkerRegister } from "@/components/pwa";
 
 const themeScript = `
   try {
@@ -19,11 +20,15 @@ const themeScript = `
   }
 `;
 
+export const viewport: Viewport = {
+  themeColor: "#6d35c5",
+};
+
 export const metadata: Metadata = {
   metadataBase: new URL("https://codewithshreya.com"),
-  alternates: {
-    types: { "application/rss+xml": [{ url: "/feed.xml", title: "CodeWithShreya articles" }] },
-  },
+  applicationName: "CodeWithShreya",
+  appleWebApp: { capable: true, title: "CodeWithShreya", statusBarStyle: "default" },
+  icons: { apple: "/icons/apple-touch-icon.png" },
   title: {
     default: "CodeWithShreya - Learn Computer Science & Programming",
     template: "%s | CodeWithShreya",
@@ -71,6 +76,7 @@ export default function RootLayout({
         <Navbar />
         <main className="pt-4 sm:pt-6">{children}</main>
         <Footer />
+        <ServiceWorkerRegister />
       </body>
       <GoogleAnalytics gaId="G-VQM236MCCS" />
     </html>

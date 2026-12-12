@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
+import { InstallAppButton } from "@/components/pwa";
 import { socialLinks } from "@/lib/social";
 
 const prepLinks = [
@@ -22,7 +23,6 @@ const productLinks = [
 const companyLinks = [
   ["About", "/about"],
   ["Contact", "/contact"],
-  ["RSS feed", "/feed.xml"],
 ];
 
 export function Footer() {
@@ -44,6 +44,7 @@ export function Footer() {
             Computer science for GATE CSE aspirants and future software engineers: clear explanations, lectures,
             practice and real exam papers in one place.
           </p>
+          <InstallAppButton className="mt-4" />
           {socialLinks.length ? (
             <div className="mt-5 flex gap-3">
               {socialLinks.map(({ label, href, icon: Icon }) => (

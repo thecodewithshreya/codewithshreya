@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Braces, BriefcaseBusiness, Code2, Layers3, MessagesSquare, TerminalSquare } from "lucide-react";
+import { ArrowRight, Braces, BriefcaseBusiness, Code2, Layers3, MessagesSquare, Sparkles, TerminalSquare } from "lucide-react";
 import { ArticleCard, QuizCard } from "@/components/content-cards";
 import { TrackPage, TrackSection } from "@/components/track-page";
 import { getSiteContent, subjectsWithContent } from "@/lib/site-content";
@@ -35,7 +35,7 @@ const steps = [
   },
   {
     title: "Rehearse interview questions",
-    text: "Use the quizzes to check your answers, and follow a roadmap so you know what to learn next.",
+    text: "Take an AI mock interview for scored feedback on every answer, then use the quizzes and roadmaps to fill the gaps.",
     icon: MessagesSquare,
   },
 ];
@@ -65,8 +65,8 @@ export default async function InterviewPrepPage() {
           <Link href="/topics/data-structures-and-algorithms" className="button-primary">
             Start with DSA <ArrowRight size={17} />
           </Link>
-          <Link href="/compiler" className="button-secondary">
-            Open the compiler
+          <Link href="/interview-prep/mock-interview" className="button-secondary">
+            <Sparkles size={17} /> AI mock interview
           </Link>
         </>
       }

@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowRight, FileText } from "lucide-react";
+import { ArrowLeft, ArrowRight, FileText, ListChecks } from "lucide-react";
 import { ArticleCard, QuizCard, VideoCard } from "@/components/content-cards";
 import { SubjectCard } from "@/components/subject-cards";
 import { TrackSection } from "@/components/track-page";
+import { practiceHref, pyqSubjects } from "@/lib/pyq-practice";
 import { getSiteContent, subjectsWithContent } from "@/lib/site-content";
 import { contentForSubject, getSubject, subjects, tracks } from "@/lib/subjects";
 
@@ -146,7 +147,28 @@ export default async function TopicPage({ params }: TopicPageProps) {
         ) : null}
 
         {subject.tracks.includes("gate") ? (
-          <section className="container-page pb-14">
+          <section className="container-page grid gap-4 pb-14">
+            {pyqSubjects
+              .filter((pyqSubject) => pyqSubject.siteSubject === subject.slug)
+              .map((pyqSubject) => (
+                <Link
+                  key={pyqSubject.slug}
+                  href={practiceHref(pyqSubject.slug)}
+                  className="card card-hover flex flex-col gap-4 p-6 sm:flex-row sm:items-center"
+                >
+                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-lg bg-violet-500/15 text-violet-300">
+                    <ListChecks size={24} />
+                  </span>
+                  <span className="flex-1">
+                    <span className="block font-bold">{pyqSubject.name} previous year questions by chapter</span>
+                    <span className="mt-1 block text-sm text-gray-400">
+                      Past GATE questions sorted into {pyqSubject.chapters.length} chapters, each with a worked
+                      solution.
+                    </span>
+                  </span>
+                  <ArrowRight size={18} className="text-violet-400" />
+                </Link>
+              ))}
             <Link
               href="/pyq"
               className="card card-hover flex flex-col gap-4 p-6 sm:flex-row sm:items-center"

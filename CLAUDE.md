@@ -50,7 +50,7 @@ Site search (`/search?q=`, `lib/search.ts`) runs over these merged lists (title/
 ### Blog articles
 
 - `app/blog/[slug]/page.tsx` first looks for a static article (catalogue entry in `lib/data.ts` and a loader in `lib/articles.ts`) and renders the compiled MDX. If none exists, it falls back to `getDynamicArticleBySlug` and renders the stored markdown with `components/dynamic-article-content.tsx`. That is a small hand-written markdown parser, not MDX: headings, paragraphs, lists, tables, quotes, code, `![alt](url)` images, and ` ```quiz ` fences (quiz text format, rendered as `ArticleQuiz`). Links and images pass through `safeUrl` (http(s), site-relative, `#`, `mailto:` only). The admin editor previews with the same component.
-- **Adding a static MDX article needs two registrations:** a catalogue entry with `slug` in `lib/data.ts` and an explicit `import()` loader in `lib/articles.ts`. Entries with `slug: null` are "coming soon" placeholders. `app/sitemap.ts` and the RSS feed (`app/feed.xml/route.ts`, built by `lib/rss.ts`) derive URLs from `lib/data.ts` plus the DB, so don't edit them by hand.
+- **Adding a static MDX article needs two registrations:** a catalogue entry with `slug` in `lib/data.ts` and an explicit `import()` loader in `lib/articles.ts`. Entries with `slug: null` are "coming soon" placeholders. `app/sitemap.ts` derives URLs from `lib/data.ts` plus the DB, so don't edit it by hand.
 - The "Keep learning" section under each article (`components/related-content.tsx`) picks related articles and a quiz via `lib/related.ts`. A new article category needs an entry in its `quizForCategory` map to get a quiz link.
 - MDX components available globally are registered in `mdx-components.tsx` (`ArticleQuiz`, an `h2` override that adds anchor ids, and `pre` → `components/code-block.tsx`, which adds a copy button; the admin renderer uses `CodeBlock` too).
 - The "On this page" contents list (`components/article-toc.tsx`) comes from `extractHeadings` in `lib/headings.ts`, run over the markdown source: the MDX file read at request time (traced via `outputFileTracingIncludes` in `next.config.ts`) or the stored dynamic content. Both renderers give `<h2>` the matching `headingId`; keep them in step.
@@ -60,6 +60,18 @@ Site search (`/search?q=`, `lib/search.ts`) runs over these merged lists (title/
 ### Quizzes
 
 Static quizzes (with their questions) live in `lib/quizzes.ts`; `lib/data.ts` derives its quiz summaries from them. Admin quizzes store questions in the `DynamicQuiz.items` JSON column. `/quizzes/[slug]` resolves a static slug first, then a dynamic quiz by id (`getQuizBySlug`). The admin UI edits questions as plain text (`Q:` / `-` / `*` / `>` / `@`), parsed and serialized by `lib/quiz-format.ts`; always read stored JSON through `normalizeQuizItems`.
+
+### English module (`/english`)
+
+Vocabulary preparation for SSC, Banking, Railway, DSSSB, RCFL and BECIL, all under `lib/english/`, `components/english/`, `app/english/` and `app/api/english/` (+ `app/api/admin/english/`).
+
+- Data: one `EnglishEntry` table with `kind` = `word` | `idiom` | `one_word` | `spelling` (synonyms/antonyms in `EnglishRelation`, exams in `EnglishExamCategory`). Validation for admin forms, CSV import and the starter set is the single `validateEntry` in `lib/english/validate.ts`; its limits match the `VarChar` sizes. CSV columns and aliases are in `lib/english/csv.ts`.
+- Starter set: original content in `lib/english/seed-data.ts` + `seed-hindi.ts` (Hindi pronunciation, Hindi example, idiom literal meaning). `lib/english/content.ts` serves it whenever the DB is unavailable or has no published entries; the admin "Load starter set" upserts it with the same `seed-…` ids. `lib/english/english.test.ts` checks every row validates.
+- Practice questions are generated, not stored: `lib/english/practice.ts` (seeded RNG; the daily challenge and words of the day depend only on the India date). Admin-written MCQs (`EnglishQuestion`, quiz text format) are mixed in.
+- Learners are anonymous: a UUID in localStorage sent as `x-learner-id` (`components/english/english-provider.tsx`). Bookmarks and attempts are also kept in localStorage; the server copy (attempts, `EnglishProgress` spaced repetition) is best effort, and `summarizeProgress` in `lib/english/progress.ts` runs on both sides.
+- External APIs are free and optional, in `lib/english/services/` (`DictionaryApiService`, `DatamuseApiService`, `HindiTranslationService`, `DiagramGeneratorService`), configured by env (see `.env.example`). `services/http.ts` adds timeouts, retries and a memory + `english_api_cache` cache that serves the last good copy when an API is down. Hindi shown to learners only ever comes from the database; MyMemory suggestions are admin-only and off by default. Never show API output as Hindi.
+- Diagrams: `DiagramGeneratorService` builds Mermaid text from stored entries; `components/english/mermaid-diagram.tsx` renders it client-side (dynamic `import("mermaid")`, theme follows `html.dark`, zoom, SVG/PNG download).
+- English uses blue (with subtle purple for antonyms) and explicit `dark:` variants; shared class strings are in `lib/english/ui.ts`.
 
 ### Rate limiting
 
@@ -74,7 +86,7 @@ Static quizzes (with their questions) live in `lib/quizzes.ts`; `lib/data.ts` de
 - `lib/admin-auth.ts`: password login sets a `cws_admin` cookie (`adminCookieOptions`: httpOnly, SameSite=Strict) holding `issuedAt.HMAC(issuedAt + sha256(ADMIN_PASSWORD))` keyed by `ADMIN_SESSION_SECRET`, 7-day max age, constant-time comparison. Changing the password or the secret invalidates every session; logout only clears the local cookie. There are no user accounts. API routes guard with `requireAdmin()`.
 - `app/api/admin/content/route.ts` handles CRUD for all four dynamic types, keyed by `payload.type`. Each handler is guarded by `requireAdmin()`. Input validation (length limits matching the Prisma `VarChar` sizes, enum lists for categories, topics and levels, slugify, YouTube ID extraction) happens there. Keep those limits in sync with `prisma/schema.prisma`.
 - Unsent form contents autosave to localStorage per form (`lib/admin-drafts.ts`, keyed by type and item id or `new`) and are restored with a "Discard draft" banner. Saving, cancelling an edit or deleting the item clears its draft.
-- UI: `app/admin/page.tsx`, `components/admin-content-manager.tsx`, and comment moderation in `components/admin-comment-moderation.tsx` (deletes via `app/api/admin/comments/route.ts`).
+- UI: `app/admin/page.tsx`, `components/admin-content-manager.tsx`, `components/admin-english-manager.tsx` (English words, CSV import, questions, categories, stats), and comment moderation in `components/admin-comment-moderation.tsx` (deletes via `app/api/admin/comments/route.ts`).
 
 ### Compiler
 
@@ -82,7 +94,7 @@ Static quizzes (with their questions) live in `lib/quizzes.ts`; `lib/data.ts` de
 
 ### Theming
 
-`darkMode: "class"`: `dark:` utilities follow `html.dark` / `html.light` (set by the inline theme script in `app/layout.tsx` and `components/theme-toggle.tsx`), not the OS. `app/globals.css` also remaps legacy utilities under `html.light` (e.g. `html.light .text-white { color: #111827 }`). Two consequences: use `!text-white` for white text on coloured backgrounds, and never `@apply` an overridden utility inside a component class (Tailwind copies the override too; `.button-primary` sets `color` directly for this reason). Colour has one meaning each: violet = brand, links and GATE; cyan = job prep; emerald = correct/done; amber = warnings; rose = wrong/errors. Card colours come from the subject's track via `lib/palette.ts` (the stored `color` columns are no longer displayed), and difficulty levels are neutral dot badges, not green/red. `html.light` darkens `text-violet-300/400` and `text-cyan-300`. Tailwind scans `lib/` too, so class names may live there. The compiler has its own light/dark switch; `.compiler-dark` / `.compiler-light` scopes in `globals.css` keep it readable in every combination.
+`darkMode: "class"`: `dark:` utilities follow `html.dark` / `html.light` (set by the inline theme script in `app/layout.tsx` and `components/theme-toggle.tsx`), not the OS. `app/globals.css` also remaps legacy utilities under `html.light` (e.g. `html.light .text-white { color: #111827 }`). Two consequences: use `!text-white` for white text on coloured backgrounds, and never `@apply` an overridden utility inside a component class (Tailwind copies the override too; `.button-primary` sets `color` directly for this reason). Colour has one meaning each: violet = brand, links and GATE; cyan = job prep; blue = English; emerald = correct/done; amber = warnings; rose = wrong/errors. Card colours come from the subject's track via `lib/palette.ts` (the stored `color` columns are no longer displayed), and difficulty levels are neutral dot badges, not green/red. `html.light` darkens `text-violet-300/400` and `text-cyan-300`. Tailwind scans `lib/` too, so class names may live there. The compiler has its own light/dark switch; `.compiler-dark` / `.compiler-light` scopes in `globals.css` keep it readable in every combination.
 
 ### Prisma
 

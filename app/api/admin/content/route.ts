@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin-auth";
 import { getAdminContent } from "@/lib/dynamic-content";
 import { getPrisma } from "@/lib/prisma";
+import { parsePyqText } from "@/lib/pyq-format";
+import { pyqChapterKeys } from "@/lib/pyq-practice";
 import { parseQuizText } from "@/lib/quiz-format";
 
 const articleCategories = [
@@ -107,6 +109,11 @@ export async function POST(request: Request) {
       return NextResponse.json({ item: paper }, { status: 201 });
     }
 
+    if (payload.type === "practice") {
+      const set = await prisma.dynamicPyqQuestionSet.create({ data: practiceSet(payload) });
+      return NextResponse.json({ item: set }, { status: 201 });
+    }
+
     return NextResponse.json({ error: "Unknown content type." }, { status: 400 });
   } catch (error) {
     const message =
@@ -206,6 +213,11 @@ export async function PATCH(request: Request) {
       return NextResponse.json({ item: paper });
     }
 
+    if (payload.type === "practice") {
+      const set = await prisma.dynamicPyqQuestionSet.update({ where: { id }, data: practiceSet(payload) });
+      return NextResponse.json({ item: set });
+    }
+
     return NextResponse.json({ error: "Unknown content type." }, { status: 400 });
   } catch (error) {
     const message =
@@ -264,6 +276,11 @@ export async function DELETE(request: Request) {
       return NextResponse.json({ ok: true });
     }
 
+    if (payload.type === "practice") {
+      await prisma.dynamicPyqQuestionSet.delete({ where: { id } });
+      return NextResponse.json({ ok: true });
+    }
+
     return NextResponse.json({ error: "Unknown content type." }, { status: 400 });
   } catch (error) {
     const message =
@@ -309,6 +326,17 @@ function quizItems(value: unknown) {
   if (!items.length) throw new Error("Add at least one question.");
 
   return { items, questions: items.length };
+}
+
+// A batch of topic-wise previous year questions, all in one chapter.
+function practiceSet(payload: Record<string, unknown>) {
+  const chapter = typeof payload.chapter === "string" ? payload.chapter : "";
+  if (!pyqChapterKeys.includes(chapter)) throw new Error("Choose a chapter.");
+
+  const items = parsePyqText(requiredString(payload.items, "Questions", 120000));
+  if (!items.length) throw new Error("Add at least one question.");
+
+  return { chapter, items, questions: items.length };
 }
 
 function parseTags(value: unknown) {

@@ -1,7 +1,8 @@
 "use client";
 
-import { CheckCircle2, ChevronDown, Code2, Download, Moon, Play, RotateCcw, Sun } from "lucide-react";
+import { CheckCircle2, ChevronDown, Code2, Download, Moon, Play, RotateCcw, Sparkles, Sun } from "lucide-react";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { AiAnswerPanel, useAiRequest } from "@/components/ai-help";
 import { indentEdit, newlineEdit, type TextEdit } from "@/lib/code-editing";
 
 const languageExamples = {
@@ -121,6 +122,8 @@ export function CompilerPlayground() {
   const tabLeavesEditor = useRef(false);
   const activeLanguage = languageExamples[language];
   const isCompilerLight = compilerTheme === "light";
+  const ai = useAiRequest();
+  const hasResult = !running && output !== initialOutput && output !== runningOutput;
 
   // Read after mount: the server render cannot know what this browser saved.
   useEffect(() => {
@@ -151,9 +154,11 @@ export function CompilerPlayground() {
     setOutput(initialOutput);
     setRunSucceeded(false);
     setLanguageMenuOpen(false);
+    ai.reset();
   }
 
   async function runCode() {
+    ai.reset();
     setRunning(true);
     setOutput(runningOutput);
     setRunSucceeded(false);
@@ -402,6 +407,21 @@ export function CompilerPlayground() {
           </div>
         </div>
       </div>
+      {hasResult || ai.status !== "idle" ? (
+        <div className={`border-t px-4 pb-4 ${isCompilerLight ? "border-slate-200 bg-white" : "border-line bg-panel"}`}>
+          {ai.status === "idle" || ai.status === "error" ? (
+            <button
+              type="button"
+              onClick={() => void ai.run("/api/ai/compiler", { language, code, input, output })}
+              className="mt-4 inline-flex items-center gap-2 rounded-lg border border-violet-500/40 px-3 py-1.5 text-xs font-semibold text-violet-400 transition hover:bg-violet-500/10"
+            >
+              <Sparkles size={14} />
+              {runSucceeded ? "Review my code with AI" : "Explain this error with AI"}
+            </button>
+          ) : null}
+          <AiAnswerPanel status={ai.status} text={ai.text} />
+        </div>
+      ) : null}
       <div className={`border-t px-4 py-2 text-center text-xs ${
         isCompilerLight ? "border-slate-200 bg-white text-slate-500" : "border-line bg-panel text-gray-400"
       }`}>

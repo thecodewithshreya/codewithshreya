@@ -98,6 +98,20 @@ model DynamicPyqPaper {
   @@map("dynamic_pyq_papers")
 }
 
+// One batch of topic-wise previous year questions for /pyq/practice, all in one chapter.
+model DynamicPyqQuestionSet {
+  id        String   @id @default(cuid())
+  chapter   String   @db.VarChar(120)
+  questions Int      @default(0)
+  items     Json     @default("[]")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([chapter])
+  @@index([createdAt(sort: Desc)])
+  @@map("dynamic_pyq_question_sets")
+}
+
 model RateLimit {
   key         String   @id @db.VarChar(120)
   count       Int      @default(0)
@@ -105,4 +119,207 @@ model RateLimit {
 
   @@index([windowStart])
   @@map("rate_limits")
+}
+
+// Browsers that asked for the daily question reminder (Web Push).
+model PushSubscription {
+  id         String    @id @default(cuid())
+  endpoint   String    @unique @db.VarChar(1000)
+  p256dh     String    @db.VarChar(200)
+  auth       String    @db.VarChar(100)
+  createdAt  DateTime  @default(now()) @map("created_at")
+  lastSentAt DateTime? @map("last_sent_at")
+
+  @@map("push_subscriptions")
+}
+
+// ---------- English Preparation module ----------
+// Vocabulary content is managed in the admin area. Learners are anonymous: the
+// browser creates a random ID, so there are no accounts or personal data.
+
+model EnglishExamCategory {
+  id        String                 @id @default(cuid())
+  slug      String                 @unique @db.VarChar(40)
+  name      String                 @unique @db.VarChar(60)
+  sortOrder Int                    @default(0) @map("sort_order")
+  createdAt DateTime               @default(now()) @map("created_at")
+  entries   EnglishEntryCategory[]
+
+  @@map("english_exam_categories")
+}
+
+// One row per learnable item. kind is word, idiom, one_word or spelling:
+//   word      headword + Hindi + definition + example, synonyms/antonyms in relations
+//   idiom     the phrase; definition is its meaning; variants are related phrases
+//   one_word  headword is the answer; definition is the description it replaces
+//   spelling  headword is the correct spelling; variants are common misspellings
+model EnglishEntry {
+  id              String                 @id @default(cuid())
+  kind            String                 @db.VarChar(20)
+  headword        String                 @db.VarChar(200)
+  hindi           String                 @db.VarChar(300)
+  // Hindi pronunciation in Devanagari, e.g. "एबैंडन" for Abandon.
+  transliteration String                 @default("") @db.VarChar(120)
+  definition      String                 @db.VarChar(600)
+  example         String                 @default("") @db.VarChar(600)
+  exampleHindi    String                 @default("") @map("example_hindi") @db.VarChar(600)
+  // Idioms only: the word-for-word meaning, shown next to the real meaning.
+  literal         String                 @default("") @db.VarChar(300)
+  partOfSpeech    String                 @default("") @map("part_of_speech") @db.VarChar(30)
+  difficulty      String                 @default("medium") @db.VarChar(10)
+  variants        String[]               @default([])
+  published       Boolean                @default(true)
+  createdAt       DateTime               @default(now()) @map("created_at")
+  updatedAt       DateTime               @updatedAt @map("updated_at")
+  relations       EnglishRelation[]
+  categories      EnglishEntryCategory[]
+  questions       EnglishQuestion[]
+  progress        EnglishProgress[]
+  bookmarks       EnglishBookmark[]
+  answers         EnglishAttemptAnswer[]
+
+  @@unique([kind, headword])
+  @@index([kind, published, difficulty])
+  @@map("english_entries")
+}
+
+model EnglishRelation {
+  id      String       @id @default(cuid())
+  entryId String       @map("entry_id")
+  type    String       @db.VarChar(10)
+  text    String       @db.VarChar(120)
+  entry   EnglishEntry @relation(fields: [entryId], references: [id], onDelete: Cascade)
+
+  @@unique([entryId, type, text])
+  @@index([type])
+  @@map("english_relations")
+}
+
+model EnglishEntryCategory {
+  entryId    String              @map("entry_id")
+  categoryId String              @map("category_id")
+  entry      EnglishEntry        @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  category   EnglishExamCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@id([entryId, categoryId])
+  @@index([categoryId])
+  @@map("english_entry_categories")
+}
+
+// Questions written by the admin. Most practice questions are generated from
+// entries instead (lib/english/practice.ts).
+model EnglishQuestion {
+  id          String                  @id @default(cuid())
+  topic       String                  @db.VarChar(20)
+  question    String                  @db.VarChar(1000)
+  explanation String                  @default("") @db.VarChar(1000)
+  difficulty  String                  @default("medium") @db.VarChar(10)
+  entryId     String?                 @map("entry_id")
+  published   Boolean                 @default(true)
+  createdAt   DateTime                @default(now()) @map("created_at")
+  entry       EnglishEntry?           @relation(fields: [entryId], references: [id], onDelete: SetNull)
+  options     EnglishQuestionOption[]
+  answers     EnglishAttemptAnswer[]
+
+  @@index([topic, published])
+  @@map("english_questions")
+}
+
+model EnglishQuestionOption {
+  id         String          @id @default(cuid())
+  questionId String          @map("question_id")
+  text       String          @db.VarChar(300)
+  isCorrect  Boolean         @default(false) @map("is_correct")
+  position   Int             @default(0)
+  question   EnglishQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@index([questionId])
+  @@map("english_question_options")
+}
+
+model EnglishLearner {
+  id         String            @id @db.VarChar(40)
+  createdAt  DateTime          @default(now()) @map("created_at")
+  lastSeenAt DateTime          @default(now()) @map("last_seen_at")
+  progress   EnglishProgress[]
+  bookmarks  EnglishBookmark[]
+  attempts   EnglishAttempt[]
+
+  @@map("english_learners")
+}
+
+// Per learner and entry: how often it was answered and when to revise it next.
+model EnglishProgress {
+  learnerId    String         @map("learner_id")
+  entryId      String         @map("entry_id")
+  seen         Int            @default(0)
+  correct      Int            @default(0)
+  wrong        Int            @default(0)
+  streak       Int            @default(0)
+  lastCorrect  Boolean        @default(false) @map("last_correct")
+  lastSeenAt   DateTime       @default(now()) @map("last_seen_at")
+  nextReviewAt DateTime       @default(now()) @map("next_review_at")
+  learner      EnglishLearner @relation(fields: [learnerId], references: [id], onDelete: Cascade)
+  entry        EnglishEntry   @relation(fields: [entryId], references: [id], onDelete: Cascade)
+
+  @@id([learnerId, entryId])
+  @@index([learnerId, nextReviewAt])
+  @@map("english_progress")
+}
+
+model EnglishBookmark {
+  learnerId String         @map("learner_id")
+  entryId   String         @map("entry_id")
+  createdAt DateTime       @default(now()) @map("created_at")
+  learner   EnglishLearner @relation(fields: [learnerId], references: [id], onDelete: Cascade)
+  entry     EnglishEntry   @relation(fields: [entryId], references: [id], onDelete: Cascade)
+
+  @@id([learnerId, entryId])
+  @@map("english_bookmarks")
+}
+
+model EnglishAttempt {
+  id              String                 @id @default(cuid())
+  learnerId       String                 @map("learner_id")
+  mode            String                 @db.VarChar(20)
+  // India date (YYYY-MM-DD), for streaks and the weekly chart.
+  day             String                 @db.VarChar(10)
+  total           Int
+  correct         Int
+  durationSeconds Int?                   @map("duration_seconds")
+  createdAt       DateTime               @default(now()) @map("created_at")
+  learner         EnglishLearner         @relation(fields: [learnerId], references: [id], onDelete: Cascade)
+  answers         EnglishAttemptAnswer[]
+
+  @@index([learnerId, day])
+  @@map("english_attempts")
+}
+
+model EnglishAttemptAnswer {
+  id         String           @id @default(cuid())
+  attemptId  String           @map("attempt_id")
+  entryId    String?          @map("entry_id")
+  questionId String?          @map("question_id")
+  type       String           @db.VarChar(20)
+  correct    Boolean
+  attempt    EnglishAttempt   @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  entry      EnglishEntry?    @relation(fields: [entryId], references: [id], onDelete: SetNull)
+  question   EnglishQuestion? @relation(fields: [questionId], references: [id], onDelete: SetNull)
+
+  @@index([attemptId])
+  @@index([entryId])
+  @@map("english_attempt_answers")
+}
+
+// Responses from the free dictionary APIs, kept so lookups still work (from the
+// last good copy) when an API is slow or down.
+model EnglishApiCache {
+  key       String   @id @db.VarChar(300)
+  provider  String   @db.VarChar(20)
+  payload   Json
+  fetchedAt DateTime @default(now()) @map("fetched_at")
+  expiresAt DateTime @map("expires_at")
+
+  @@index([expiresAt])
+  @@map("english_api_cache")
 }

@@ -12,6 +12,14 @@ export const rateLimits = {
   comment: { limit: 5, windowSeconds: 10 * 60 },
   like: { limit: 30, windowSeconds: 10 * 60 },
   compiler: { limit: 20, windowSeconds: 5 * 60 },
+  // AI calls cost money per request, so these are tighter.
+  aiTutor: { limit: 15, windowSeconds: 10 * 60 },
+  aiInterview: { limit: 40, windowSeconds: 60 * 60 },
+  aiAdmin: { limit: 30, windowSeconds: 10 * 60 },
+  pushSubscribe: { limit: 10, windowSeconds: 10 * 60 },
+  // English module: saving attempts/bookmarks, and lookups that call free external APIs.
+  englishWrite: { limit: 120, windowSeconds: 10 * 60 },
+  englishLookup: { limit: 60, windowSeconds: 10 * 60 },
 } satisfies Record<string, RateLimitRule>;
 
 export type RateLimitScope = keyof typeof rateLimits;

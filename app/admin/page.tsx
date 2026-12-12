@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { AdminCommentModeration } from "@/components/admin-comment-moderation";
 import { AdminContentManager } from "@/components/admin-content-manager";
+import { AdminEnglishManager } from "@/components/admin-english-manager";
 import { AdminLoginForm } from "@/components/admin-login-form";
 import { hasAdminSession, isAdminConfigured } from "@/lib/admin-auth";
 import { getAdminContent, getRecentComments } from "@/lib/dynamic-content";
@@ -27,7 +28,7 @@ export default async function AdminPage() {
           Manage CodeWithShreya content
         </h1>
         <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-500 dark:text-gray-400">
-          Add blogs, videos, quizzes, and PYQ papers, and moderate comments, from one protected screen.
+          Add blogs, videos, quizzes, PYQ papers and English vocabulary, and moderate comments, from one protected screen.
         </p>
       </div>
 
@@ -44,6 +45,7 @@ export default async function AdminPage() {
       ) : signedIn && content ? (
         <>
           <AdminContentManager content={content} />
+          <AdminEnglishManager />
           <AdminCommentModeration comments={comments} />
         </>
       ) : (

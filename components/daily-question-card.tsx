@@ -3,6 +3,8 @@
 import { ArrowRight, CalendarDays, CheckCircle2, Circle, XCircle } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { ExplainWithAi } from "@/components/ai-help";
+import { DailyReminderToggle } from "@/components/pwa";
 import type { DailyQuestion } from "@/lib/daily-question";
 
 export function DailyQuestionCard({ question }: { question: DailyQuestion }) {
@@ -67,6 +69,17 @@ export function DailyQuestionCard({ question }: { question: DailyQuestion }) {
               {correct ? "Correct!" : `Not quite. The answer is: ${question.options[question.answer]}`}
             </p>
             {question.explanation ? <p className="mt-2 text-gray-400">{question.explanation}</p> : null}
+            <ExplainWithAi
+              wrong={!correct}
+              payload={{
+                question: question.question,
+                options: question.options,
+                correct: question.options[question.answer],
+                chosen: question.options[selected],
+                explanation: question.explanation,
+                source: question.source,
+              }}
+            />
             <Link
               href={`/quizzes/${question.quizSlug}`}
               className="mt-3 inline-flex items-center gap-1 font-medium text-violet-400 hover:text-violet-300"
@@ -78,6 +91,7 @@ export function DailyQuestionCard({ question }: { question: DailyQuestion }) {
           <p className="mt-4 text-sm text-gray-500">A new question every day. Pick an answer to see the explanation.</p>
         )}
       </div>
+      <DailyReminderToggle />
     </section>
   );
 }

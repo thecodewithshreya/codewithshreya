@@ -57,14 +57,15 @@ export default async function PyqPage({ searchParams }: { searchParams: Promise<
             <div>
               <p className="eyebrow">Topic-wise practice</p>
               <h2 className="mt-2 text-2xl font-bold text-white">
-                Weak in a subject? Practise it first
+                Weak in a subject? Practise it chapter by chapter
               </h2>
               <p className="mt-2 text-gray-400">
-                Take the subject quizzes with explanations, then come back to the full papers.
+                Solve past GATE questions one chapter at a time, with a worked solution for each, then come back to
+                the full papers.
               </p>
             </div>
-            <Link href="/gate" className="button-secondary">
-              GATE preparation <ArrowRight size={16} />
+            <Link href="/pyq/practice" className="button-secondary">
+              Topic-wise PYQs <ArrowRight size={16} />
             </Link>
           </div>
         </div>

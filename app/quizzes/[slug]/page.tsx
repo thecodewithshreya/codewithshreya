@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, FileQuestion } from "lucide-react";
+import { ArrowLeft, FileQuestion, Layers } from "lucide-react";
 import { notFound } from "next/navigation";
 import { QuizPlayer } from "@/components/quiz-player";
 import { getQuizBySlug } from "@/lib/dynamic-content";
@@ -63,10 +63,20 @@ export default async function QuizPage({ params }: QuizPageProps) {
             {quiz.level} · {quiz.topic}
           </p>
           <h1 className="mt-3 text-3xl font-black sm:text-4xl"><TitleText title={quiz.title} /></h1>
-          <p className="mt-3 flex items-center gap-2 text-sm text-gray-500">
-            <FileQuestion size={15} />
-            {quiz.items.length} questions
-          </p>
+          <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-gray-500">
+            <span className="flex items-center gap-2">
+              <FileQuestion size={15} />
+              {quiz.items.length} questions
+            </span>
+            {quiz.items.length > 0 ? (
+              <Link
+                href={`/quizzes/${quiz.slug}/cards`}
+                className="flex items-center gap-2 font-medium text-violet-400 hover:text-violet-300"
+              >
+                <Layers size={15} /> Practise as swipe flashcards
+              </Link>
+            ) : null}
+          </div>
         </header>
 
         {quiz.items.length > 0 ? (

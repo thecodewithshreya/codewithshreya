@@ -17,6 +17,16 @@ const items: NavItem[] = [
   { href: "/gate", label: "GATE" },
   { href: "/interview-prep", label: "Job prep" },
   {
+    label: "English",
+    links: [
+      { href: "/english", label: "English dashboard", description: "Vocabulary for SSC, Banking and Railway exams" },
+      { href: "/english/vocabulary", label: "Vocabulary", description: "Words with Hindi meanings and diagrams" },
+      { href: "/english/idioms", label: "Idioms & one word", description: "Idioms, phrases and substitutions" },
+      { href: "/english/daily", label: "Daily vocabulary", description: "Five new words and a daily challenge" },
+      { href: "/english/mock-tests", label: "Mock tests", description: "Timed vocabulary tests" },
+    ],
+  },
+  {
     label: "Learn",
     links: [
       { href: "/topics", label: "Subjects", description: "Everything for one subject in one place" },
@@ -28,7 +38,9 @@ const items: NavItem[] = [
     label: "Practice",
     links: [
       { href: "/quizzes", label: "Quizzes", description: "Topic quizzes with explanations" },
+      { href: "/pyq/practice", label: "Topic-wise PYQs", description: "GATE questions by chapter, with solutions" },
       { href: "/pyq", label: "GATE papers", description: "Previous year question papers" },
+      { href: "/interview-prep/mock-interview", label: "AI mock interview", description: "Answer questions, get scored feedback" },
     ],
   },
   {

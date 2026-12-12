@@ -57,8 +57,6 @@ export async function generateMetadata({
     description: article.excerpt,
     alternates: {
       canonical: url,
-      // Setting alternates here replaces the layout's, so repeat the feed link.
-      types: { "application/rss+xml": [{ url: "/feed.xml", title: "CodeWithShreya articles" }] },
     },
     openGraph: {
       type: "article",

@@ -1,16 +1,19 @@
 "use client";
 
-import { AlertCircle, BookOpenText, CheckCircle2, FileQuestion, GraduationCap, History, LogOut, Pencil, PlayCircle, Trash2, X } from "lucide-react";
+import { AlertCircle, BookOpenText, CheckCircle2, FileQuestion, GraduationCap, History, ListChecks, LoaderCircle, LogOut, Pencil, PlayCircle, Sparkles, Trash2, X } from "lucide-react";
 import { useRouter } from "next/navigation";
-import type { FormEvent } from "react";
+import type { FormEvent, MouseEvent } from "react";
 import { useEffect, useState } from "react";
+import { useAiRequest } from "@/components/ai-help";
 import { DynamicArticleContent } from "@/components/dynamic-article-content";
 import { clearDraft, draftKey, readDraft, saveDraft, type AdminDraft } from "@/lib/admin-drafts";
 import type { getAdminContent } from "@/lib/dynamic-content";
+import { formatPyqText, pyqTextExample } from "@/lib/pyq-format";
+import { chapterLabel, pyqSubjects } from "@/lib/pyq-practice";
 import { formatQuizText, quizTextExample } from "@/lib/quiz-format";
 
 type AdminContent = Awaited<ReturnType<typeof getAdminContent>>;
-type ContentType = "article" | "video" | "quiz" | "pyq";
+type ContentType = "article" | "video" | "quiz" | "pyq" | "practice";
 type SelectOption = string | { label: string; value: string };
 type FormValues = Record<string, string>;
 type EditableContent = {
@@ -30,6 +33,7 @@ const contentTypes: {
   { id: "video", label: "Video", icon: PlayCircle },
   { id: "quiz", label: "Quiz", icon: FileQuestion },
   { id: "pyq", label: "PYQ", icon: GraduationCap },
+  { id: "practice", label: "PYQ practice", icon: ListChecks },
 ];
 
 // Card colours come from the subject (lib/palette.ts), so the forms no longer ask for one.
@@ -284,6 +288,7 @@ export function AdminContentManager({ content }: { content: AdminContent }) {
           {activeType === "video" ? <VideoFields values={formStart} /> : null}
           {activeType === "quiz" ? <QuizFields values={formStart} /> : null}
           {activeType === "pyq" ? <PyqFields values={formStart} /> : null}
+          {activeType === "practice" ? <PracticeFields values={formStart} /> : null}
 
           <button type="submit" className="button-primary w-full sm:w-fit" disabled={saving}>
             {saving
@@ -300,6 +305,14 @@ export function AdminContentManager({ content }: { content: AdminContent }) {
           <AdminCount label="Videos" value={content.unavailable.includes("video") ? null : content.videos.length} />
           <AdminCount label="Quizzes" value={content.unavailable.includes("quiz") ? null : content.quizzes.length} />
           <AdminCount label="PYQs" value={content.unavailable.includes("pyq") ? null : content.pyqs.length} />
+          <AdminCount
+            label="Practice questions"
+            value={
+              content.unavailable.includes("practice")
+                ? null
+                : content.practice.reduce((sum, set) => sum + set.items.length, 0)
+            }
+          />
         </div>
         <p className="mt-5 text-sm leading-6 text-slate-500 dark:text-gray-400">
           Static content stays in code. New admin content is stored in Neon/Postgres
@@ -372,14 +385,78 @@ const articleSyntaxHelp = [
   ["``` … ```", "Code block"],
 ] as const;
 
+// Asks Claude for a first draft from what is already in the form, then hands
+// the text back. The caller fires an input event so the draft autosaves.
+function AiDraftButton({
+  kind,
+  label,
+  onDraft,
+}: {
+  kind: "article" | "quiz";
+  label: string;
+  onDraft: (text: string, form: HTMLFormElement) => void;
+}) {
+  const ai = useAiRequest();
+
+  async function draft(event: MouseEvent<HTMLButtonElement>) {
+    const form = event.currentTarget.form;
+    if (!form) return;
+    const values = formValues(form);
+    const title = values.title?.trim();
+    if (!title) {
+      window.alert("Enter a title first, so the AI knows what to write about.");
+      return;
+    }
+
+    const notes =
+      kind === "article"
+        ? [values.category && `Category: ${values.category}`, values.excerpt && `Excerpt: ${values.excerpt}`]
+        : [
+            values.topic && `Topic: ${values.topic}`,
+            values.level && `Level: ${values.level}`,
+            values.tags && `Tags: ${values.tags}`,
+          ];
+    const text = await ai.run("/api/admin/ai-draft", { kind, title, notes: notes.filter(Boolean).join("\n") });
+    if (text) onDraft(text, form);
+  }
+
+  return (
+    <span className="inline-flex items-center gap-2">
+      {ai.status === "error" ? <span className="text-xs font-normal text-rose-500">{ai.text}</span> : null}
+      <button
+        type="button"
+        onClick={(event) => void draft(event)}
+        disabled={ai.status === "loading"}
+        className="inline-flex items-center gap-1.5 rounded-lg border border-violet-500/40 px-3 py-1.5 text-xs font-semibold text-violet-500 transition hover:bg-violet-500/10 disabled:opacity-60"
+      >
+        {ai.status === "loading" ? <LoaderCircle size={14} className="animate-spin" /> : <Sparkles size={14} />}
+        {ai.status === "loading" ? "Drafting… (up to a minute)" : label}
+      </button>
+    </span>
+  );
+}
+
+function notifyFormChanged(field: Element | null) {
+  field?.dispatchEvent(new Event("input", { bubbles: true }));
+}
+
 function ArticleContentEditor({ defaultValue }: { defaultValue?: string }) {
   const [content, setContent] = useState(defaultValue ?? "");
   const [mode, setMode] = useState<"write" | "preview">("write");
+
+  function applyDraft(text: string, form: HTMLFormElement) {
+    if (content.trim() && !window.confirm("Replace the current content with the AI draft?")) return;
+    setContent(text);
+    setMode("preview");
+    // After React has written the new value, so the autosave sees it.
+    requestAnimationFrame(() => notifyFormChanged(form.elements.namedItem("content") as Element | null));
+  }
 
   return (
     <div className="text-sm font-semibold text-slate-700 dark:text-gray-300">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span>Blog content</span>
+        <AiDraftButton kind="article" label="Draft with AI" onDraft={applyDraft} />
         <div className="inline-flex rounded-xl border border-line p-1" role="tablist" aria-label="Editor mode">
           {(["write", "preview"] as const).map((value) => (
             <button
@@ -471,6 +548,19 @@ function QuizFields({ values }: { values?: FormValues }) {
         defaultValue={values?.items}
         required
       />
+      <div className="-mt-2">
+        <AiDraftButton
+          kind="quiz"
+          label="Write 10 questions with AI"
+          onDraft={(text, form) => {
+            const items = form.elements.namedItem("items");
+            if (!(items instanceof HTMLTextAreaElement)) return;
+            if (items.value.trim() && !window.confirm("Replace the current questions with the AI draft?")) return;
+            items.value = text;
+            notifyFormChanged(items);
+          }}
+        />
+      </div>
       <p className="-mt-2 text-xs leading-5 text-slate-500 dark:text-gray-400">
         Separate questions with a blank line. Start the question with <code>Q:</code>, wrong options with{" "}
         <code>-</code>, the one correct option with <code>*</code>, an optional explanation with <code>&gt;</code>{" "}
@@ -488,6 +578,42 @@ function PyqFields({ values }: { values?: FormValues }) {
       <Field name="questions" label="Paper type" placeholder="Question paper" defaultValue={values?.questions} />
       <Field name="year" label="Year" placeholder="2025" defaultValue={values?.year} required />
       <Field name="fileId" label="Google Drive file ID" defaultValue={values?.fileId} required />
+    </>
+  );
+}
+
+const chapterOptions = pyqSubjects.flatMap((subject) =>
+  subject.chapters.map((chapter) => ({
+    label: `${subject.name} → ${chapter.name}`,
+    value: `${subject.slug}/${chapter.slug}`,
+  })),
+);
+
+function PracticeFields({ values }: { values?: FormValues }) {
+  return (
+    <>
+      <Select name="chapter" label="Chapter" options={chapterOptions} defaultValue={values?.chapter} />
+      <TextArea
+        name="items"
+        label="Questions"
+        rows={18}
+        placeholder={pyqTextExample}
+        defaultValue={values?.items}
+        required
+      />
+      <div className="-mt-2 text-xs leading-5 text-slate-500 dark:text-gray-400">
+        <p>
+          Separate questions with a blank line. Start with <code>Q:</code>; lines after it keep their line breaks, so
+          short code listings work. Mark wrong options with <code>-</code> and correct ones with <code>*</code> (two or
+          more <code>*</code> make a multiple select question). For a numerical answer write <code>= 31</code> or{" "}
+          <code>= 0.32 to 0.34</code> instead of options. Write the solution after <code>&gt;</code>.
+        </p>
+        <p className="mt-1">
+          Every question needs an <code>@</code> line with the paper and marks, such as{" "}
+          <code>@ GATE CSE 2021 Set 1 | 2 marks</code>. Add <code>| MSQ</code> for a multiple select question with
+          only one correct option. Write your own solutions; don&apos;t paste them from other websites.
+        </p>
+      </div>
     </>
   );
 }
@@ -714,6 +840,16 @@ function getEditableItems(content: AdminContent, type: ContentType): EditableCon
           items: formatQuizText(quiz.items),
         },
       }));
+  }
+
+  if (type === "practice") {
+    return content.practice.map((set) => ({
+      id: set.id,
+      type,
+      title: chapterLabel(set.chapter),
+      meta: `${set.items.length} question${set.items.length === 1 ? "" : "s"}`,
+      values: { chapter: set.chapter, items: formatPyqText(set.items) },
+    }));
   }
 
   return content.pyqs

@@ -7,6 +7,8 @@ import { TrackPage, TrackSection } from "@/components/track-page";
 import { getDailyQuestion } from "@/lib/daily-question";
 import { getAllPyqPapers } from "@/lib/dynamic-content";
 import { staticPyqPapers } from "@/lib/pyq";
+import { getPracticeQuestions } from "@/lib/pyq-content";
+import { practiceHref, pyqSubjects, questionsForSubject } from "@/lib/pyq-practice";
 import { getSiteContent, subjectsWithContent } from "@/lib/site-content";
 import { subjectsForTrack, tracks } from "@/lib/subjects";
 
@@ -29,7 +31,7 @@ const steps = [
   },
   {
     title: "Practice by topic",
-    text: "Take the subject quiz right after learning it, and read the explanation for every miss.",
+    text: "Take the subject quiz, then solve past GATE questions on the same chapter and read the solution for every miss.",
     icon: FileQuestion,
   },
   {
@@ -45,7 +47,11 @@ const steps = [
 ];
 
 export default async function GatePage() {
-  const [content, papers] = await Promise.all([getSiteContent(), getAllPyqPapers(staticPyqPapers)]);
+  const [content, papers, practiceQuestions] = await Promise.all([
+    getSiteContent(),
+    getAllPyqPapers(staticPyqPapers),
+    getPracticeQuestions(),
+  ]);
   const gateSubjects = subjectsWithContent(content, subjectsForTrack("gate"));
   const gatePapers = papers.filter((paper) => paper.source.toUpperCase().includes("GATE"));
   const years = gatePapers.map((paper) => Number(paper.year)).filter(Number.isFinite);
@@ -68,8 +74,8 @@ export default async function GatePage() {
           <Link href="/pyq" className="button-primary">
             Solve previous papers <ArrowRight size={17} />
           </Link>
-          <Link href="/quizzes" className="button-secondary">
-            Take a practice quiz
+          <Link href="/pyq/practice" className="button-secondary">
+            Practise PYQs by topic
           </Link>
         </>
       }
@@ -79,6 +85,28 @@ export default async function GatePage() {
           <DailyQuestionCard question={daily} />
         </section>
       ) : null}
+
+      <TrackSection
+        title="Topic-wise previous year questions"
+        description={`${practiceQuestions.length} GATE questions sorted by chapter, each with a worked solution.`}
+        href="/pyq/practice"
+        linkLabel="All chapters"
+      >
+        <div className="flex flex-wrap gap-2">
+          {pyqSubjects
+            .filter((subject) => questionsForSubject(practiceQuestions, subject.slug).length)
+            .map((subject) => (
+              <Link
+                key={subject.slug}
+                href={practiceHref(subject.slug)}
+                className="rounded-lg border border-line px-3 py-1.5 text-sm text-gray-300 transition hover:border-violet-400 hover:text-violet-300"
+              >
+                {subject.name}{" "}
+                <span className="text-gray-500">{questionsForSubject(practiceQuestions, subject.slug).length}</span>
+              </Link>
+            ))}
+        </div>
+      </TrackSection>
 
       <TrackSection
         title="GATE CSE previous year papers"

@@ -3,6 +3,7 @@
 import { ArrowRight, CheckCircle2, Circle, RotateCcw, Trophy, XCircle } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { ExplainWithAi } from "@/components/ai-help";
 import { getQuizBest, saveQuizBest } from "@/lib/progress";
 import type { QuizQuestion } from "@/lib/quiz-format";
 
@@ -118,6 +119,18 @@ export function QuizPlayer({ slug, items }: QuizPlayerProps) {
             {selected === item.answer ? "Correct!" : `Not quite. The answer is "${item.options[item.answer]}".`}
           </p>
           {item.explanation ? <p className="mt-1 text-gray-400">{item.explanation}</p> : null}
+          <ExplainWithAi
+            key={current}
+            wrong={selected !== item.answer}
+            payload={{
+              question: item.question,
+              options: item.options,
+              correct: item.options[item.answer],
+              chosen: item.options[selected],
+              explanation: item.explanation,
+              source: item.source,
+            }}
+          />
         </div>
       ) : null}
 

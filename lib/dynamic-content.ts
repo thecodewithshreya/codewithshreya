@@ -1,5 +1,7 @@
 import { articles, quizzes, videos } from "@/lib/data";
 import { getPrisma } from "@/lib/prisma";
+import { normalizePyqItems } from "@/lib/pyq-format";
+import type { PyqQuestion } from "@/lib/pyq-practice";
 import { normalizeQuizItems, type QuizQuestion } from "@/lib/quiz-format";
 import { getStaticQuiz } from "@/lib/quizzes";
 
@@ -78,6 +80,22 @@ export async function getAllPyqPapers(
   return [...(await getDynamicPyqPapers()), ...staticPapers];
 }
 
+// Topic-wise previous year questions: admin-added sets first, then the static ones.
+export async function getAllPyqQuestions(staticQuestions: PyqQuestion[]): Promise<PyqQuestion[]> {
+  const dynamicQuestions = await readDynamic(async () => {
+    const sets = await getPrisma().dynamicPyqQuestionSet.findMany({ orderBy: { createdAt: "desc" } });
+    return sets.flatMap(mapPyqQuestionSet);
+  }, []);
+
+  return [...dynamicQuestions, ...staticQuestions];
+}
+
+export type PyqQuestionSetDetail = {
+  id: string;
+  chapter: string;
+  items: PyqQuestion[];
+};
+
 export async function getDynamicArticleBySlug(
   slug: string,
 ): Promise<DynamicArticleDetail | null> {
@@ -124,37 +142,6 @@ export async function getDynamicSitemapEntries() {
   return { articles, quizzes };
 }
 
-export type FeedArticle = {
-  slug: string;
-  title: string;
-  excerpt: string;
-  category: string;
-  publishedAt?: Date;
-};
-
-// Articles for the RSS feed: dynamic ones (newest first, with dates) then the
-// published static ones, which have no publish date.
-export async function getFeedArticles(): Promise<FeedArticle[]> {
-  const dynamicArticles = await readDynamic(
-    () =>
-      getPrisma().dynamicArticle.findMany({
-        select: { slug: true, title: true, excerpt: true, category: true, createdAt: true },
-        orderBy: { createdAt: "desc" },
-      }),
-    [],
-  );
-  const seen = new Set(dynamicArticles.map((article) => article.slug));
-
-  return [
-    ...dynamicArticles.map(({ createdAt, ...article }) => ({ ...article, publishedAt: createdAt })),
-    ...articles.flatMap((article) =>
-      article.slug && !seen.has(article.slug)
-        ? [{ slug: article.slug, title: article.title, excerpt: article.excerpt, category: article.category }]
-        : [],
-    ),
-  ];
-}
-
 export type AdminComment = {
   id: string;
   articleSlug: string;
@@ -195,7 +182,7 @@ export async function getRecentComments(limit = 100): Promise<AdminComment[]> {
 export async function getAdminContent() {
   // Each table is read on its own (null = failed), so one failing table, such
   // as one waiting for a migration, does not hide the others from the admin page.
-  const [articles, videos, quizzes, pyqs] = await Promise.all([
+  const [articles, videos, quizzes, pyqs, practice] = await Promise.all([
     readDynamic(async () => {
       const rows = await getPrisma().dynamicArticle.findMany({ orderBy: { createdAt: "desc" } });
       return rows.map(mapArticle);
@@ -212,6 +199,12 @@ export async function getAdminContent() {
       const rows = await getPrisma().dynamicPyqPaper.findMany({ orderBy: { createdAt: "desc" } });
       return rows.map(mapPyqPaper);
     }, null),
+    readDynamic(async () => {
+      const rows = await getPrisma().dynamicPyqQuestionSet.findMany({ orderBy: { createdAt: "desc" } });
+      return rows.map(
+        (row): PyqQuestionSetDetail => ({ id: row.id, chapter: row.chapter, items: mapPyqQuestionSet(row) }),
+      );
+    }, null),
   ]);
   const unavailable = (
     [
@@ -219,6 +212,7 @@ export async function getAdminContent() {
       ["video", videos],
       ["quiz", quizzes],
       ["pyq", pyqs],
+      ["practice", practice],
     ] as const
   ).flatMap(([type, rows]) => (rows ? [] : [type]));
 
@@ -227,6 +221,7 @@ export async function getAdminContent() {
     videos: videos ?? [],
     quizzes: quizzes ?? [],
     pyqs: pyqs ?? [],
+    practice: practice ?? [],
     unavailable,
   };
 }
@@ -382,4 +377,8 @@ function mapPyqPaper(paper: {
     year: paper.year,
     fileId: paper.fileId,
   };
+}
+
+function mapPyqQuestionSet(row: { id: string; chapter: string; items: unknown }): PyqQuestion[] {
+  return normalizePyqItems(row.items, row.chapter, row.id);
 }
