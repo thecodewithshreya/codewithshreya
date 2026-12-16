@@ -1,5 +1,5 @@
 // Topic-wise practice of GATE CSE previous year questions (/pyq/practice).
-// The chapter list is ours; questions come from lib/pyq-questions.ts (static)
+// The chapter list is ours; questions come from lib/pyq/<subject>.ts (static)
 // and the DynamicPyqQuestionSet table (added through the admin page).
 
 export type PyqQuestionType = "mcq" | "msq" | "nat";
