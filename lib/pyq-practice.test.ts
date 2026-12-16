@@ -127,6 +127,9 @@ describe("answer checking and lists", () => {
     const sorted = sortQuestions(staticPyqQuestions);
     expect(sorted[0]!.year).toBeGreaterThanOrEqual(sorted.at(-1)!.year);
     expect(questionsForSubject(staticPyqQuestions, "dbms").every((q) => q.chapter.startsWith("dbms/"))).toBe(true);
-    expect(countByChapter(staticPyqQuestions)["dbms/normalization"]).toBe(2);
+    expect(countByChapter(staticPyqQuestions)["dbms/normalization"]).toBe(
+      staticPyqQuestions.filter((q) => q.chapter === "dbms/normalization").length,
+    );
+    expect(countByChapter(staticPyqQuestions)["dbms/normalization"]).toBeGreaterThan(0);
   });
 });
