@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Download } from "lucide-react";
 import { PyqPracticePlayer } from "@/components/pyq-practice-player";
 import { getPracticeQuestions } from "@/lib/pyq-content";
 import { getPyqChapter, practiceHref, pyqSubjects, questionsForChapter } from "@/lib/pyq-practice";
@@ -58,6 +58,14 @@ export default async function PyqChapterPracticePage({ params }: Props) {
               </Link>
               .
             </p>
+          ) : null}
+          {questions.length ? (
+            <Link
+              href={`${practiceHref(subject.slug, chapter.slug)}/worksheet`}
+              className="button-secondary mt-4 inline-flex items-center gap-2"
+            >
+              <Download size={16} /> Download PDF worksheet
+            </Link>
           ) : null}
         </header>
 

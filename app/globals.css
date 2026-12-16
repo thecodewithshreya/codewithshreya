@@ -1526,3 +1526,74 @@ html.light .compiler-dark .ai-answer th {
 html.light .compiler-dark .ai-answer :not(pre) > code {
   color: #c7d2fe;
 }
+
+/* Printable PYQ worksheets (components/pyq-worksheet.tsx): always paper
+   coloured, and only the sheet itself is printed. */
+.print-sheet {
+  background: #ffffff;
+  color: #0f172a;
+}
+
+.print-sheet .ws-line {
+  border-bottom: 1px dashed #cbd5e1;
+}
+
+.print-sheet:has(#ws-key:not(:checked)) .ws-answers {
+  display: none;
+}
+
+@media print {
+  /* No page margin: the margin box would be painted with the dark theme.
+     The sheet's own padding gives the white border instead. */
+  @page {
+    size: A4;
+    margin: 0;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color-scheme: light;
+    min-width: 0 !important;
+  }
+
+  body:has(.print-sheet) > :not(main),
+  .no-print {
+    display: none !important;
+  }
+
+  body:has(.print-sheet) main,
+  body:has(.print-sheet) main > section,
+  body:has(.print-sheet) main > section > div {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .print-sheet {
+    width: 100% !important;
+    max-width: none !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    padding: 12mm 14mm !important;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .ws-question {
+    break-inside: avoid;
+  }
+
+  .ws-section {
+    break-after: avoid;
+  }
+
+  .ws-answers {
+    break-before: page;
+    border-top: 0 !important;
+  }
+}

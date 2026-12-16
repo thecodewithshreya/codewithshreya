@@ -146,10 +146,12 @@ export const pyqSubjects: PyqSubject[] = [
     name: "Digital Logic",
     siteSubject: "digital-logic",
     chapters: [
-      { slug: "boolean-algebra", name: "Boolean Algebra and Minimization" },
+      { slug: "boolean-algebra", name: "Boolean Algebra and Logic Gates" },
+      { slug: "minimization", name: "K-Maps and Minimization" },
       { slug: "combinational-circuits", name: "Combinational Circuits" },
-      { slug: "sequential-circuits", name: "Sequential Circuits" },
-      { slug: "number-systems", name: "Number Systems" },
+      { slug: "sequential-circuits", name: "Sequential Circuits and Counters" },
+      { slug: "number-systems", name: "Number Systems and Complements" },
+      { slug: "computer-arithmetic", name: "Fixed and Floating Point Arithmetic" },
     ],
   },
   {

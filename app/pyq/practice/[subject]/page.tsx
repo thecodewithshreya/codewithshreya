@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Download } from "lucide-react";
 import { PyqPracticePlayer } from "@/components/pyq-practice-player";
 import { getPracticeQuestions } from "@/lib/pyq-content";
 import { getPyqSubject, practiceHref, pyqSubjects, questionsForChapter, questionsForSubject } from "@/lib/pyq-practice";
@@ -44,6 +44,14 @@ export default async function PyqSubjectPracticePage({ params }: Props) {
         <header className="mb-6 mt-6">
           <p className="eyebrow">GATE CSE previous year questions</p>
           <h1 className="mt-2 text-3xl font-black text-slate-950 dark:text-slate-50">{subject.name}</h1>
+          {questions.length ? (
+            <Link
+              href={`${practiceHref(subject.slug)}/worksheet`}
+              className="button-secondary mt-4 inline-flex items-center gap-2"
+            >
+              <Download size={16} /> Download chapter-wise PDF worksheet
+            </Link>
+          ) : null}
           <div className="mt-4 flex flex-wrap gap-2">
             {subject.chapters.map((chapter) => {
               const count = questionsForChapter(all, subject.slug, chapter.slug).length;
