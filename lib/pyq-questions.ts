@@ -652,6 +652,248 @@ export const staticPyqQuestions: PyqQuestion[] = [
     marks: 2,
   },
 
+  // ---- Digital Logic: more questions ----
+  {
+    id: "gate-2007-boolean-function-count",
+    chapter: "digital-logic/boolean-algebra",
+    type: "mcq",
+    question: "What is the maximum number of different Boolean functions involving n Boolean variables?",
+    options: ["n²", "2ⁿ", "2^(2ⁿ)", "2^(n²)"],
+    answers: [2],
+    explanation:
+      "A truth table on n variables has 2ⁿ rows, and a function picks 0 or 1 for each row independently. That gives 2^(2ⁿ) different functions.",
+    paper: "GATE CSE 2007",
+    year: 2007,
+    marks: 1,
+  },
+  {
+    id: "gate-2010-minterm-expansion",
+    chapter: "digital-logic/boolean-algebra",
+    type: "mcq",
+    question: "The minterm expansion of f(P, Q, R) = PQ + QR′ + PR′ is",
+    options: ["m2 + m4 + m6 + m7", "m0 + m1 + m3 + m5", "m0 + m1 + m6 + m7", "m2 + m3 + m4 + m5"],
+    answers: [0],
+    explanation:
+      "List the rows each term covers (as PQR). PQ gives 110 and 111 (6, 7). QR′ gives 010 and 110 (2, 6). PR′ gives 100 and 110 (4, 6). Together: m2 + m4 + m6 + m7.",
+    paper: "GATE CSE 2010",
+    year: 2010,
+    marks: 1,
+  },
+  {
+    id: "gate-2016-2-xor-four-zero",
+    chapter: "digital-logic/boolean-algebra",
+    type: "mcq",
+    question:
+      "Let x1 ⊕ x2 ⊕ x3 ⊕ x4 = 0 where x1, x2, x3, x4 are Boolean variables, and ⊕ is the XOR operator. Which one of the following must always be TRUE?",
+    options: ["x1x2x3x4 = 0", "x1x3 + x2 = 0", "x1′ ⊕ x3′ = x2 ⊕ x4", "x1 + x2 + x3 + x4 = 0"],
+    answers: [2],
+    explanation:
+      "XOR both sides with x2 ⊕ x4 to get x1 ⊕ x3 = x2 ⊕ x4. Complementing both inputs of an XOR does not change it, so x1′ ⊕ x3′ = x1 ⊕ x3 = x2 ⊕ x4. The others fail for x1 = x2 = x3 = x4 = 1, which satisfies the condition.",
+    paper: "GATE CSE 2016 Set 2",
+    year: 2016,
+    marks: 1,
+  },
+  {
+    id: "gate-2014-xor-expression",
+    chapter: "digital-logic/boolean-algebra",
+    type: "mcq",
+    question:
+      "Let ⊕ denote the Exclusive OR (XOR) operation. Let '1' and '0' denote the binary constants. Consider the following Boolean expression for F over two variables P and Q:\nF(P, Q) = ((1 ⊕ P) ⊕ (P ⊕ Q)) ⊕ ((P ⊕ Q) ⊕ (Q ⊕ 0))\nThe equivalent expression for F is",
+    options: ["P + Q", "(P + Q)′", "P ⊕ Q", "(P ⊕ Q)′"],
+    answers: [3],
+    explanation:
+      "XOR is associative and x ⊕ x = 0. The left part is 1 ⊕ P ⊕ P ⊕ Q = 1 ⊕ Q = Q′. The right part is P ⊕ Q ⊕ Q ⊕ 0 = P. So F = Q′ ⊕ P = (P ⊕ Q)′.",
+    paper: "GATE CSE 2014",
+    year: 2014,
+    marks: 1,
+  },
+  {
+    id: "gate-2009-nor-gate-count",
+    chapter: "digital-logic/boolean-algebra",
+    type: "mcq",
+    question:
+      "What is the minimum number of gates required to implement the Boolean function (AB + C) if we have to use only 2-input NOR gates?",
+    options: ["2", "3", "4", "5"],
+    answers: [1],
+    explanation:
+      "AB + C = (A + C)(B + C). NOR(A, C) = (A + C)′ and NOR(B, C) = (B + C)′, and a third NOR of those two gives ((A + C)′ + (B + C)′)′ = (A + C)(B + C). Three gates, and two cannot produce a function of all three inputs in this form.",
+    paper: "GATE CSE 2009",
+    year: 2009,
+    marks: 1,
+  },
+  {
+    id: "gate-2015-prime-implicant-count",
+    chapter: "digital-logic/minimization",
+    type: "nat",
+    question: "The total number of prime implicants of the function f(w, x, y, z) = Σ(0, 2, 4, 5, 6, 10) is ______.",
+    options: [],
+    answers: [],
+    range: [3, 3],
+    explanation:
+      "The largest groups are: w′z′ covering 0, 2, 4, 6; w′xy′ covering 4, 5 (5 cannot grow, since 1, 7 and 13 are 0); and x′yz′ covering 2, 10 (8 and 14 are 0). No other group is maximal, so there are 3 prime implicants.",
+    paper: "GATE CSE 2015",
+    year: 2015,
+    marks: 1,
+  },
+  {
+    id: "gate-2014-minimal-sop-dont-care",
+    chapter: "digital-logic/minimization",
+    type: "mcq",
+    question:
+      "Consider the following minterm expression for F:\nF(P, Q, R, S) = Σ 0, 2, 5, 7, 8, 10, 13, 15\nThe minterms 2, 7, 8 and 13 are 'do not care' terms. The minimal sum-of-products form for F is",
+    options: ["QS′ + Q′S", "Q′S′ + QS", "Q′R′S′ + Q′RS′ + QR′S + QRS", "P′Q′S′ + P′QS + PQS + PQ′S′"],
+    answers: [1],
+    explanation:
+      "Minterms 0, 2, 8, 10 are the four corners of the K-map: Q′S′. Minterms 5, 7, 13, 15 form the centre square: QS. Using the don't cares to complete both groups gives F = Q′S′ + QS.",
+    paper: "GATE CSE 2014",
+    year: 2014,
+    marks: 1,
+  },
+  {
+    id: "gate-2017-1-minimum-pos",
+    chapter: "digital-logic/minimization",
+    type: "mcq",
+    question:
+      "Given f(w, x, y, z) = Σm(0, 1, 2, 3, 7, 8, 10) + Σd(5, 6, 11, 15), where d represents the 'don't-care' condition in Karnaugh maps. Which of the following is a minimum product-of-sums (POS) form of f(w, x, y, z)?",
+    options: [
+      "f = (w′ + z′)(x′ + z)",
+      "f = (w′ + z)(x + z)",
+      "f = (w + z)(x′ + z)",
+      "f = (w + z′)(x′ + z)",
+    ],
+    answers: [0],
+    explanation:
+      "The zeros of f are 4, 9, 12, 13 and 14. Group them with don't cares: 4, 6, 12, 14 (x = 1, z = 0) gives the sum term (x′ + z), and 9, 11, 13, 15 (w = 1, z = 1) gives (w′ + z′). So f = (w′ + z′)(x′ + z).",
+    paper: "GATE CSE 2017 Set 1",
+    year: 2017,
+    marks: 2,
+  },
+  {
+    id: "gate-2019-nor-xnor-count",
+    chapter: "digital-logic/minimization",
+    type: "nat",
+    question:
+      "What is the minimum number of 2-input NOR gates required to implement a 4-variable function expressed in sum-of-minterms form as f = Σ(0, 2, 5, 7, 8, 10, 13, 15)? Assume that all the inputs and their complements are available.",
+    options: [],
+    answers: [],
+    range: [3, 3],
+    explanation:
+      "With variables A, B, C, D, minterms 0, 2, 8, 10 give B′D′ and 5, 7, 13, 15 give BD, so f = B′D′ + BD = (B ⊕ D)′. With complements available: NOR(B, D′) = B′D and NOR(B′, D) = BD′, and a NOR of those two is (B′D + BD′)′ = f. That is 3 gates.",
+    paper: "GATE CSE 2019",
+    year: 2019,
+    marks: 2,
+  },
+  {
+    id: "gate-2007-decoder-6-to-64",
+    chapter: "digital-logic/combinational-circuits",
+    type: "mcq",
+    question:
+      "How many 3-to-8 line decoders with an enable input are needed to construct a 6-to-64 line decoder without using any other logic gates?",
+    options: ["7", "8", "9", "10"],
+    answers: [2],
+    explanation:
+      "Eight decoders give the 64 outputs, each fed the low 3 address bits. A ninth decoder takes the high 3 bits and drives the enable inputs of those eight, so exactly one of them is active. 8 + 1 = 9.",
+    paper: "GATE CSE 2007",
+    year: 2007,
+    marks: 2,
+  },
+  {
+    id: "gate-2015-johnson-counter",
+    chapter: "digital-logic/sequential-circuits",
+    type: "mcq",
+    question: "Consider a 4-bit Johnson counter with an initial value of 0000. The counting sequence of this counter is",
+    options: [
+      "0, 1, 3, 7, 15, 14, 12, 8, 0",
+      "0, 1, 3, 5, 7, 9, 11, 13, 15, 0",
+      "0, 2, 4, 6, 8, 10, 12, 14, 0",
+      "0, 8, 12, 14, 15, 7, 3, 1, 0",
+    ],
+    answers: [3],
+    explanation:
+      "A Johnson counter shifts right and feeds the complement of the last bit into the first. From 0000: 1000 (8), 1100 (12), 1110 (14), 1111 (15), 0111 (7), 0011 (3), 0001 (1), then back to 0000. A 4-bit Johnson counter has 2 × 4 = 8 states.",
+    paper: "GATE CSE 2015",
+    year: 2015,
+    marks: 1,
+  },
+  {
+    id: "gate-2014-2-unknown-base-pairs",
+    chapter: "digital-logic/number-systems",
+    type: "nat",
+    question: "Consider the equation (123)₅ = (x8)ᵧ with x and y as unknown. The number of possible solutions is ______.",
+    options: [],
+    answers: [],
+    range: [3, 3],
+    explanation:
+      "(123)₅ = 25 + 10 + 3 = 38, and (x8)ᵧ = xy + 8, so xy = 30. The digit 8 needs y ≥ 9, and the digit x needs 1 ≤ x < y. The pairs are (1, 30), (2, 15) and (3, 10): 3 solutions.",
+    paper: "GATE CSE 2014 Set 2",
+    year: 2014,
+    marks: 1,
+  },
+  {
+    id: "gate-2009-octal-to-hex",
+    chapter: "digital-logic/number-systems",
+    type: "mcq",
+    question: "(1217)₈ is equivalent to",
+    options: ["(1217)₁₆", "(028F)₁₆", "(2297)₁₀", "(0B17)₁₆"],
+    answers: [1],
+    explanation:
+      "Write each octal digit in 3 bits: 001 010 001 111. Regroup in fours from the right: 0010 1000 1111 = 28F in hexadecimal (655 in decimal).",
+    paper: "GATE CSE 2009",
+    year: 2009,
+    marks: 1,
+  },
+  {
+    id: "gate-2018-fixed-point-exact",
+    chapter: "digital-logic/computer-arithmetic",
+    type: "mcq",
+    question:
+      "Consider the unsigned 8-bit fixed point binary number representation below,\nb7 b6 b5 b4 b3 ⋅ b2 b1 b0\nwhere the position of the binary point is between b3 and b2. Assume b7 is the most significant bit. Some of the decimal numbers listed below cannot be represented exactly in the above representation:\n(i) 31.500\n(ii) 0.875\n(iii) 12.100\n(iv) 3.001\nWhich one of the following statements is true?",
+    options: [
+      "None of (i), (ii), (iii), (iv) can be exactly represented",
+      "Only (ii) cannot be exactly represented",
+      "Only (iii) and (iv) cannot be exactly represented",
+      "Only (i) and (ii) cannot be exactly represented",
+    ],
+    answers: [2],
+    explanation:
+      "With 3 fraction bits every value is a multiple of 1/8. 31.5 = 11111.100 and 0.875 = 00000.111 fit exactly. 0.1 and 0.001 are not multiples of 1/8, so 12.100 and 3.001 cannot be represented exactly.",
+    paper: "GATE CSE 2018",
+    year: 2018,
+    marks: 1,
+  },
+  {
+    id: "gate-2014-2-ieee-minus-14-25",
+    chapter: "digital-logic/computer-arithmetic",
+    type: "mcq",
+    question:
+      "The value of a float type variable is represented using the single-precision 32-bit floating point format of IEEE-754 standard that uses 1 bit for sign, 8 bits for biased exponent and 23 bits for mantissa. A float type variable X is assigned the decimal value of −14.25. The representation of X in hexadecimal notation is",
+    options: ["C1640000H", "416C0000H", "41640000H", "C16C0000H"],
+    answers: [0],
+    explanation:
+      "14.25 = 1110.01₂ = 1.11001 × 2³. Sign 1, exponent 3 + 127 = 130 = 10000010, fraction 11001 followed by zeros. The bits 1 10000010 1100100… regroup as 1100 0001 0110 0100 0000 … = C1640000.",
+    paper: "GATE CSE 2014 Set 2",
+    year: 2014,
+    marks: 1,
+  },
+  {
+    id: "gate-2008-ieee-zero",
+    chapter: "digital-logic/computer-arithmetic",
+    type: "mcq",
+    question: "In the IEEE floating point representation the hexadecimal value 0x00000000 corresponds to",
+    options: [
+      "The normalized value 2^(−127)",
+      "The normalized value 2^(−126)",
+      "The normalized value +0",
+      "The special value +0",
+    ],
+    answers: [3],
+    explanation:
+      "An all-zero exponent field is reserved: it does not mean a normalized number with exponent −127. With the fraction also zero and the sign bit 0, the pattern is the special value +0.",
+    paper: "GATE CSE 2008",
+    year: 2008,
+    marks: 1,
+  },
+
   // ---- Operating Systems: processes and threads ----
   {
     id: "gate-2008-three-forks",
