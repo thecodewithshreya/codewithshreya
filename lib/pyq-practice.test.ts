@@ -53,7 +53,11 @@ describe("static pyq questions", () => {
 
   it("survive a round trip through the admin text format", () => {
     const stored = staticPyqQuestions.map(({ id: _id, chapter: _chapter, ...rest }) => rest);
-    expect(parsePyqText(formatPyqText(stored))).toEqual(stored);
+    // The admin form takes at most 100 questions per paste, so check in batches.
+    for (let start = 0; start < stored.length; start += 100) {
+      const batch = stored.slice(start, start + 100);
+      expect(parsePyqText(formatPyqText(batch))).toEqual(batch);
+    }
   });
 });
 
