@@ -12,7 +12,7 @@ import { ReadingProgress } from "@/components/motion/reading-progress";
 import { MarkReadOnFinish } from "@/components/progress-badges";
 import { DynamicArticleContent } from "@/components/dynamic-article-content";
 import { RelatedContent } from "@/components/related-content";
-import { ArticleToc } from "@/components/article-toc";
+import { ArticleToc, ArticleTocSidebar } from "@/components/article-toc";
 import { extractHeadings, type ArticleHeading } from "@/lib/headings";
 import { getRelatedArticles, getRelatedQuizSlug } from "@/lib/related";
 import {
@@ -171,7 +171,8 @@ function ArticleLayout({
       />
       <ReadingProgress />
       <article className="container-page py-12 sm:py-16">
-        <div className="mx-auto max-w-3xl">
+        <div className="mx-auto max-w-3xl lg:grid lg:max-w-[66rem] lg:grid-cols-[minmax(0,48rem)_15rem] lg:gap-12">
+        <div className="min-w-0">
         <Link
           href="/blog"
           className="inline-flex items-center gap-2 text-sm text-gray-400 transition hover:text-violet-300"
@@ -202,6 +203,9 @@ function ArticleLayout({
         </BlogEngagement>
 
         <RelatedContent articles={related} quizSlug={getRelatedQuizSlug(article.category)} />
+        </div>
+
+        <ArticleTocSidebar headings={headings} />
         </div>
       </article>
     </>
