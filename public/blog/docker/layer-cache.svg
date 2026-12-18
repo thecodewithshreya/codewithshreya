@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="600" viewBox="0 0 1200 600" role="img" aria-labelledby="title desc">
+  <title id="title">How instruction order decides what the build cache reuses</title>
+  <desc id="desc">After you edit server.js, the slow order copies all code before npm ci, so npm ci and every layer above it rebuild. The fast order copies package files first, so npm ci stays cached and only the final code layer rebuilds.</desc>
+  <style>
+    text { font-family: Inter, "Segoe UI", Arial, sans-serif; }
+    .layer { fill: #1e293b; }
+    .rebuild { animation: rebuild 8s infinite both; }
+    .cached { animation: cached 8s infinite both; }
+    .tag { animation: tag 8s infinite both; }
+    .edit { animation: edit 8s infinite both; }
+    .d1 { animation-delay: 0s; } .d2 { animation-delay: 0.35s; } .d3 { animation-delay: 0.7s; } .d4 { animation-delay: 1.05s; }
+    @keyframes rebuild { 0%, 22% { fill: #1e293b; } 30%, 78% { fill: #9f1239; } 88%, 100% { fill: #1e293b; } }
+    @keyframes cached { 0%, 22% { fill: #1e293b; } 30%, 78% { fill: #065f46; } 88%, 100% { fill: #1e293b; } }
+    @keyframes tag { 0%, 26% { opacity: 0; } 32%, 78% { opacity: 1; } 86%, 100% { opacity: 0; } }
+    @keyframes edit { 0% { opacity: 0; } 6%, 80% { opacity: 1; } 88%, 100% { opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) {
+      .rebuild { animation: none; fill: #9f1239; } .cached { animation: none; fill: #065f46; }
+      .tag, .edit { animation: none; opacity: 1; }
+    }
+  </style>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#07111f"/><stop offset="0.6" stop-color="#111827"/><stop offset="1" stop-color="#04161f"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="600" fill="url(#bg)"/>
+  <rect x="40" y="32" width="1120" height="536" rx="28" fill="#020617" fill-opacity="0.72" stroke="#1f2a44"/>
+  <text x="80" y="90" fill="#f8fafc" font-size="32" font-weight="800">Layer cache: why instruction order matters</text>
+  <g class="edit">
+    <rect x="80" y="110" width="330" height="36" rx="18" fill="#78350f"/>
+    <text x="100" y="134" fill="#fde68a" font-size="16" font-weight="700">✎ You edit server.js and rebuild</text>
+  </g>
+
+  <!-- Slow order -->
+  <text x="80" y="190" fill="#fda4af" font-size="16" font-weight="800">SLOW ORDER</text>
+  <text x="80" y="212" fill="#94a3b8" font-size="14">Copies all code before installing packages</text>
+  <g font-family="Consolas, Menlo, monospace" font-size="16" fill="#e2e8f0">
+    <rect class="layer rebuild d4" x="80" y="232" width="380" height="54" rx="10"/><text x="100" y="265">CMD ["node","server.js"]</text>
+    <rect class="layer rebuild d3" x="80" y="294" width="380" height="54" rx="10"/><text x="100" y="327">RUN npm ci</text>
+    <rect class="layer rebuild d2" x="80" y="356" width="380" height="54" rx="10"/><text x="100" y="389">COPY . .</text>
+    <rect class="layer cached d1" x="80" y="418" width="380" height="54" rx="10"/><text x="100" y="451">WORKDIR /app</text>
+    <rect class="layer cached d1" x="80" y="480" width="380" height="54" rx="10"/><text x="100" y="513">FROM node:22-alpine</text>
+  </g>
+  <g class="tag" font-size="14" font-weight="700">
+    <text x="476" y="326" fill="#fda4af">↻ reinstalls every package</text>
+    <text x="476" y="388" fill="#fda4af">↻ changed: code differs</text>
+    <text x="476" y="450" fill="#6ee7b7">✓ cached</text>
+  </g>
+
+  <!-- Fast order -->
+  <text x="680" y="190" fill="#6ee7b7" font-size="16" font-weight="800">FAST ORDER</text>
+  <text x="680" y="212" fill="#94a3b8" font-size="14">Copies package files first, code last</text>
+  <g font-family="Consolas, Menlo, monospace" font-size="16" fill="#e2e8f0">
+    <rect class="layer rebuild d4" x="680" y="232" width="300" height="44" rx="10"/><text x="698" y="260">CMD [...]</text>
+    <rect class="layer rebuild d3" x="680" y="282" width="300" height="44" rx="10"/><text x="698" y="310">COPY . .</text>
+    <rect class="layer cached d2" x="680" y="332" width="300" height="44" rx="10"/><text x="698" y="360">RUN npm ci</text>
+    <rect class="layer cached d2" x="680" y="382" width="300" height="44" rx="10"/><text x="698" y="410">COPY package*.json ./</text>
+    <rect class="layer cached d1" x="680" y="432" width="300" height="44" rx="10"/><text x="698" y="460">WORKDIR /app</text>
+    <rect class="layer cached d1" x="680" y="482" width="300" height="44" rx="10"/><text x="698" y="510">FROM node:22-alpine</text>
+  </g>
+  <g class="tag" font-size="14" font-weight="700">
+    <text x="994" y="310" fill="#fda4af">↻ only this rebuilds</text>
+    <text x="994" y="360" fill="#6ee7b7">✓ cached</text>
+    <text x="994" y="410" fill="#6ee7b7">✓ package.json</text>
+    <text x="994" y="428" fill="#6ee7b7">  didn't change</text>
+  </g>
+  <text x="80" y="556" fill="#64748b" font-size="14">Once one layer changes, every layer above it rebuilds. Put the things that change least at the bottom.</text>
+</svg>

@@ -122,7 +122,7 @@ export const subjects: Subject[] = [
     name: "System Design",
     description: "Scalable architecture, caching, load balancing and design trade-offs for interviews.",
     tracks: ["jobs"],
-    articleCategories: ["System Design"],
+    articleCategories: ["System Design", "DevOps"],
     videoSubjects: ["System Design"],
     quizSlugs: [],
   },

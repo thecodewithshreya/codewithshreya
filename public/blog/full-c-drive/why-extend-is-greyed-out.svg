@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" role="img" aria-labelledby="title desc">
+  <title id="title">Why Extend Volume is greyed out on C:</title>
+  <desc id="desc">Shrinking D: leaves unallocated space after D:, not after C:. Extend Volume on C: only works when the unallocated space sits directly to the right of C:. After the space is next to C:, C: grows from 120 GB to 220 GB.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#07111f"/>
+      <stop offset="0.58" stop-color="#111827"/>
+      <stop offset="1" stop-color="#0f0b24"/>
+    </linearGradient>
+    <pattern id="free" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="14" height="14" fill="#1e293b"/>
+      <rect width="6" height="14" fill="#334155"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="760" fill="url(#bg)"/>
+  <rect x="40" y="36" width="1120" height="688" rx="28" fill="#020617" fill-opacity="0.72" stroke="#1f2a44"/>
+
+  <g font-family="Inter, Segoe UI, Arial, sans-serif">
+    <text x="80" y="96" fill="#f8fafc" font-size="34" font-weight="800">Why "Extend Volume" is greyed out on C:</text>
+    <text x="80" y="132" fill="#cbd5e1" font-size="18">Disk 0 in Disk Management (example 476 GB SSD). C: can only grow into free space directly to its right.</text>
+
+    <!-- Row 1 -->
+    <text x="80" y="196" fill="#94a3b8" font-size="15" font-weight="700">1. START</text>
+    <text x="80" y="218" fill="#64748b" font-size="14">C: is full</text>
+    <rect x="240" y="170" width="227" height="64" rx="10" fill="#7c3aed"/>
+    <rect x="240" y="170" width="215" height="64" rx="10" fill="#f43f5e" fill-opacity="0.35"/>
+    <text x="256" y="200" fill="#ffffff" font-size="18" font-weight="800">C: 120 GB</text>
+    <text x="256" y="222" fill="#fecdd3" font-size="14">only 5 GB free</text>
+    <rect x="471" y="170" width="673" height="64" rx="10" fill="#0369a1"/>
+    <text x="490" y="200" fill="#ffffff" font-size="18" font-weight="800">D: 356 GB</text>
+    <text x="490" y="222" fill="#bae6fd" font-size="14">lots of free space</text>
+
+    <!-- Row 2 -->
+    <text x="80" y="326" fill="#94a3b8" font-size="15" font-weight="700">2. SHRINK D:</text>
+    <text x="80" y="348" fill="#64748b" font-size="14">by 102400 MB</text>
+    <rect x="240" y="300" width="227" height="64" rx="10" fill="#7c3aed"/>
+    <text x="256" y="338" fill="#ffffff" font-size="18" font-weight="800">C: 120 GB</text>
+    <rect x="471" y="300" width="484" height="64" rx="10" fill="#0369a1"/>
+    <text x="490" y="338" fill="#ffffff" font-size="18" font-weight="800">D: 256 GB</text>
+    <rect x="959" y="300" width="185" height="64" rx="10" fill="url(#free)" stroke="#64748b" stroke-dasharray="6 5"/>
+    <text x="975" y="330" fill="#e2e8f0" font-size="16" font-weight="700">Unallocated</text>
+    <text x="975" y="351" fill="#cbd5e1" font-size="14">100 GB</text>
+    <path d="M1050 378 C 1050 410, 470 410, 362 380" fill="none" stroke="#f43f5e" stroke-width="3" stroke-dasharray="8 6"/>
+    <circle cx="362" cy="380" r="15" fill="#f43f5e"/>
+    <text x="355" y="386" fill="#ffffff" font-size="18" font-weight="800">✕</text>
+    <text x="560" y="432" fill="#fda4af" font-size="16" font-weight="600">D: is in the way, so "Extend Volume" on C: is greyed out</text>
+
+    <!-- Row 3 -->
+    <text x="80" y="496" fill="#94a3b8" font-size="15" font-weight="700">3. WHAT C: NEEDS</text>
+    <text x="80" y="518" fill="#64748b" font-size="14">free space next to C:</text>
+    <rect x="240" y="470" width="227" height="64" rx="10" fill="#7c3aed"/>
+    <text x="256" y="508" fill="#ffffff" font-size="18" font-weight="800">C: 120 GB</text>
+    <rect x="471" y="470" width="185" height="64" rx="10" fill="url(#free)" stroke="#10b981" stroke-width="2" stroke-dasharray="6 5"/>
+    <text x="487" y="500" fill="#e2e8f0" font-size="16" font-weight="700">Unallocated</text>
+    <text x="487" y="521" fill="#cbd5e1" font-size="14">100 GB</text>
+    <rect x="660" y="470" width="484" height="64" rx="10" fill="#0369a1"/>
+    <text x="679" y="508" fill="#ffffff" font-size="18" font-weight="800">D: 256 GB</text>
+
+    <!-- Row 4 -->
+    <text x="80" y="626" fill="#94a3b8" font-size="15" font-weight="700">4. EXTEND C:</text>
+    <text x="80" y="648" fill="#64748b" font-size="14">done</text>
+    <rect x="240" y="600" width="416" height="64" rx="10" fill="#7c3aed"/>
+    <text x="256" y="630" fill="#ffffff" font-size="18" font-weight="800">C: 220 GB</text>
+    <text x="256" y="652" fill="#a7f3d0" font-size="14">105 GB free</text>
+    <circle cx="628" cy="632" r="15" fill="#10b981"/>
+    <text x="619" y="639" fill="#ffffff" font-size="18" font-weight="800">✓</text>
+    <rect x="660" y="600" width="484" height="64" rx="10" fill="#0369a1"/>
+    <text x="679" y="638" fill="#ffffff" font-size="18" font-weight="800">D: 256 GB</text>
+
+    <text x="80" y="700" fill="#64748b" font-size="14">Small system partitions (EFI, Recovery) are left out for clarity. If a Recovery partition sits between C: and D:, it blocks C: the same way.</text>
+  </g>
+</svg>

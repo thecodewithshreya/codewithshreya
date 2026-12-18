@@ -2,6 +2,24 @@ import { staticQuizzes } from "@/lib/quizzes";
 
 export const articles = [
   {
+    category: "DevOps",
+    title: "Docker from zero to advanced: images, containers, Compose and production builds",
+    excerpt:
+      "Learn Docker step by step with animated diagrams: images vs containers, Dockerfiles, layer caching, ports, volumes, networks, Compose and multi-stage production builds.",
+    date: "18 min read",
+    color: "from-cyan-500/30 to-blue-500/5",
+    slug: "docker-from-zero-to-advanced",
+  },
+  {
+    category: "Operating Systems",
+    title: "How I fixed a full C drive on Windows 11 (and gave it 100 GB from D)",
+    excerpt:
+      "Free up space on a full C: drive, find out why Extend Volume is greyed out, and move 100 GB from D: to C: with the free MiniTool Partition Wizard. One-click Settings links included.",
+    date: "9 min read",
+    color: "from-violet-500/30 to-blue-500/5",
+    slug: "fix-full-c-drive-windows-11",
+  },
+  {
     category: "Data Structures",
     title: "Time and space complexity explained with one practical example",
     excerpt: "Understand Big O, time complexity, and space complexity by comparing three duplicate-checking solutions.",

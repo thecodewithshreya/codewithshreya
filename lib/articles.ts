@@ -1,4 +1,8 @@
 const articleLoaders = {
+  "docker-from-zero-to-advanced": () =>
+    import("@/content/blog/docker-from-zero-to-advanced.mdx"),
+  "fix-full-c-drive-windows-11": () =>
+    import("@/content/blog/fix-full-c-drive-windows-11.mdx"),
   "time-and-space-complexity": () =>
     import("@/content/blog/time-and-space-complexity.mdx"),
   "sql-joins-without-confusion": () =>

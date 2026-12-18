@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="560" viewBox="0 0 1200 560" role="img" aria-labelledby="title desc">
+  <title id="title">Multi-stage build</title>
+  <desc id="desc">The build stage holds dev dependencies, source code and build tools and produces a dist folder. The final stage starts fresh from a small base image, installs only production dependencies and copies just dist from the build stage. Everything else is left behind.</desc>
+  <style>
+    text { font-family: Inter, "Segoe UI", Arial, sans-serif; }
+    .move { animation: move 8s ease-in-out infinite both; }
+    .drop { animation: drop 8s infinite both; }
+    .final { animation: final 8s infinite both; }
+    @keyframes move {
+      0%, 20% { transform: translate(0, 0); opacity: 1; }
+      45%, 80% { transform: translate(600px, 50px); opacity: 1; }
+      90%, 100% { transform: translate(600px, 50px); opacity: 0; }
+    }
+    @keyframes drop { 0%, 45% { opacity: 1; } 60%, 85% { opacity: 0.25; } 100% { opacity: 1; } }
+    @keyframes final { 0%, 40% { opacity: 0; } 50%, 85% { opacity: 1; } 95%, 100% { opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .move { animation: none; opacity: 0; } .drop { animation: none; } .final { animation: none; opacity: 1; } }
+  </style>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#07111f"/><stop offset="0.6" stop-color="#111827"/><stop offset="1" stop-color="#04161f"/>
+    </linearGradient>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M2 2 L10 6 L2 10 Z" fill="#94a3b8"/></marker>
+  </defs>
+  <rect width="1200" height="560" fill="url(#bg)"/>
+  <rect x="40" y="32" width="1120" height="496" rx="28" fill="#020617" fill-opacity="0.72" stroke="#1f2a44"/>
+  <text x="80" y="90" fill="#f8fafc" font-size="32" font-weight="800">Multi-stage build: ship the result, not the toolbox</text>
+  <text x="80" y="124" fill="#cbd5e1" font-size="17">Only what you <tspan font-family="Consolas, Menlo, monospace" fill="#c4b5fd">COPY --from=build</tspan> reaches the final image.</text>
+
+  <!-- Build stage -->
+  <rect x="80" y="160" width="420" height="330" rx="20" fill="#0f172a" stroke="#475569"/>
+  <text x="104" y="194" fill="#94a3b8" font-size="14" font-weight="800">STAGE 1 · build (thrown away)</text>
+  <g font-size="16" fill="#e2e8f0" font-weight="600">
+    <g class="drop"><rect x="104" y="214" width="372" height="46" rx="10" fill="#334155"/><text x="122" y="243">node_modules (incl. dev tools)</text></g>
+    <g class="drop"><rect x="104" y="268" width="372" height="46" rx="10" fill="#334155"/><text x="122" y="297">src/ (TypeScript source)</text></g>
+    <g class="drop"><rect x="104" y="322" width="372" height="46" rx="10" fill="#334155"/><text x="122" y="351">TypeScript compiler, test files, caches</text></g>
+    <rect x="104" y="376" width="372" height="46" rx="10" fill="#1e293b" stroke="#a78bfa" stroke-dasharray="6 5"/>
+  </g>
+  <text x="104" y="462" fill="#64748b" font-size="14">npm ci → npm run build</text>
+
+  <line x1="516" y1="330" x2="660" y2="330" stroke="#94a3b8" stroke-width="3" marker-end="url(#arrow)"/>
+  <text x="526" y="316" fill="#c4b5fd" font-size="14" font-weight="700" font-family="Consolas, Menlo, monospace">COPY --from=build</text>
+
+  <!-- Final stage -->
+  <rect x="680" y="230" width="420" height="262" rx="20" fill="#0f172a" stroke="#10b981" stroke-width="2"/>
+  <text x="704" y="264" fill="#6ee7b7" font-size="14" font-weight="800">STAGE 2 · final image (shipped)</text>
+  <g font-size="16" fill="#e2e8f0" font-weight="600">
+    <g class="final"><rect x="704" y="426" width="372" height="46" rx="10" fill="#7c3aed"/><text x="722" y="455" fill="#ffffff">dist/</text></g>
+    <rect x="704" y="282" width="372" height="42" rx="10" fill="#1e293b"/><text x="722" y="309">node:22-alpine (small base)</text>
+    <rect x="704" y="330" width="372" height="42" rx="10" fill="#1e293b"/><text x="722" y="357">production node_modules only</text>
+    <rect x="704" y="378" width="372" height="42" rx="10" fill="#1e293b"/><text x="722" y="405">USER node (not root)</text>
+  </g>
+  <g class="move" font-size="16" font-weight="600"><rect x="104" y="376" width="372" height="46" rx="10" fill="#7c3aed"/><text x="122" y="405" fill="#ffffff">dist/ (compiled JavaScript)</text></g>
+</svg>

@@ -366,7 +366,7 @@ function ArticleFields({ values }: { values?: FormValues }) {
     <>
       <Field name="title" label="Blog title" defaultValue={values?.title} required />
       <Field name="slug" label="Slug" placeholder="ip-addressing-basics" defaultValue={values?.slug} />
-      <Select name="category" label="Category" options={["Computer Networks", "DBMS", "DotNet", "Data Structures", "Algorithms", "Operating Systems", "Programming", "Career"]} defaultValue={values?.category} />
+      <Select name="category" label="Category" options={["Computer Networks", "DBMS", "DotNet", "Data Structures", "Algorithms", "Operating Systems", "Programming", "Career", "DevOps"]} defaultValue={values?.category} />
       <Field name="excerpt" label="Short excerpt" defaultValue={values?.excerpt} required />
       <Field name="readTime" label="Read time" placeholder="8 min read" defaultValue={values?.readTime} />
       <ArticleContentEditor defaultValue={values?.content} />

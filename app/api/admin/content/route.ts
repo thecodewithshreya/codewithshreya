@@ -15,6 +15,7 @@ const articleCategories = [
   "DotNet",
   "Programming",
   "Career",
+  "DevOps",
 ] as const;
 
 const videoTopics = ["Algorithms", "Core CS", "DBMS", "Operating Systems", "Computer Networks", "Programming", "System Design"] as const;

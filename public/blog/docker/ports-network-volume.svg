@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="600" viewBox="0 0 1200 600" role="img" aria-labelledby="title desc">
+  <title id="title">Ports, networks and volumes in one request</title>
+  <desc id="desc">The browser calls localhost:8080 on your computer. The port mapping 8080:3000 forwards it to the api container on port 3000. The api reaches the db container by the name db on a private Docker network. Postgres stores its data in the named volume pgdata, which outlives the container.</desc>
+  <style>
+    text { font-family: Inter, "Segoe UI", Arial, sans-serif; }
+    .flow { stroke-dasharray: 10 8; animation: flow 1.2s linear infinite; }
+    .glow { animation: glow 6s infinite both; }
+    .g2 { animation-delay: 1.5s; } .g3 { animation-delay: 3s; }
+    @keyframes flow { to { stroke-dashoffset: -36; } }
+    @keyframes glow { 0%, 100% { stroke-opacity: 0.35; } 15%, 35% { stroke-opacity: 1; } 50% { stroke-opacity: 0.35; } }
+    @media (prefers-reduced-motion: reduce) { .flow, .glow { animation: none; } .dot { display: none; } }
+  </style>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#07111f"/><stop offset="0.6" stop-color="#111827"/><stop offset="1" stop-color="#04161f"/>
+    </linearGradient>
+    <path id="req" d="M250 310 L 440 310 L 560 310 L 760 310 L 860 310"/>
+    <path id="res" d="M860 330 L 760 330 L 560 330 L 440 330 L 250 330"/>
+  </defs>
+  <rect width="1200" height="600" fill="url(#bg)"/>
+  <rect x="40" y="32" width="1120" height="536" rx="28" fill="#020617" fill-opacity="0.72" stroke="#1f2a44"/>
+  <text x="80" y="90" fill="#f8fafc" font-size="32" font-weight="800">One request through ports, a network and a volume</text>
+  <text x="80" y="124" fill="#cbd5e1" font-size="17">What <tspan font-family="Consolas, Menlo, monospace" fill="#c4b5fd">docker compose up</tspan> sets up for the api + db example in this article.</text>
+
+  <!-- Host browser -->
+  <rect x="80" y="250" width="170" height="140" rx="16" fill="#0f172a" stroke="#475569"/>
+  <text x="100" y="284" fill="#94a3b8" font-size="13" font-weight="800">YOUR COMPUTER</text>
+  <text x="100" y="318" fill="#e2e8f0" font-size="16" font-weight="700">Browser</text>
+  <text x="100" y="346" fill="#c4b5fd" font-size="14" font-family="Consolas, Menlo, monospace">localhost:8080</text>
+
+  <!-- Docker area -->
+  <rect x="330" y="160" width="800" height="380" rx="22" fill="#0b1324" stroke="#0ea5e9" stroke-opacity="0.5" stroke-dasharray="8 6"/>
+  <text x="352" y="192" fill="#7dd3fc" font-size="14" font-weight="800">DOCKER</text>
+
+  <!-- port mapping -->
+  <rect class="glow" x="380" y="280" width="120" height="80" rx="12" fill="#1e1b4b" stroke="#a78bfa" stroke-width="2"/>
+  <text x="398" y="312" fill="#c4b5fd" font-size="13" font-weight="800">PORT MAP</text>
+  <text x="398" y="340" fill="#e2e8f0" font-size="15" font-family="Consolas, Menlo, monospace">8080:3000</text>
+
+  <!-- network -->
+  <rect x="540" y="220" width="560" height="200" rx="18" fill="none" stroke="#334155" stroke-width="2"/>
+  <text x="560" y="246" fill="#94a3b8" font-size="13" font-weight="800">NETWORK made by Compose (containers find each other by name)</text>
+
+  <rect class="glow g2" x="570" y="270" width="190" height="110" rx="14" fill="#0f172a" stroke="#10b981" stroke-width="2"/>
+  <text x="590" y="304" fill="#6ee7b7" font-size="13" font-weight="800">CONTAINER</text>
+  <text x="590" y="334" fill="#e2e8f0" font-size="20" font-weight="800">api</text>
+  <text x="590" y="360" fill="#94a3b8" font-size="14" font-family="Consolas, Menlo, monospace">listens on :3000</text>
+
+  <rect class="glow g3" x="860" y="270" width="210" height="110" rx="14" fill="#0f172a" stroke="#10b981" stroke-width="2"/>
+  <text x="880" y="304" fill="#6ee7b7" font-size="13" font-weight="800">CONTAINER</text>
+  <text x="880" y="334" fill="#e2e8f0" font-size="20" font-weight="800">db</text>
+  <text x="880" y="360" fill="#94a3b8" font-size="14" font-family="Consolas, Menlo, monospace">postgres :5432</text>
+  <text x="772" y="296" fill="#94a3b8" font-size="13" font-family="Consolas, Menlo, monospace">db:5432</text>
+
+  <!-- request/response lines -->
+  <path d="M250 310 L 380 310 M500 310 L 570 310 M760 310 L 860 310" stroke="#a78bfa" stroke-width="3" fill="none" class="flow"/>
+  <path d="M860 340 L 760 340 M570 340 L 500 340 M380 340 L 250 340" stroke="#10b981" stroke-width="3" fill="none" class="flow"/>
+  <circle class="dot" r="8" fill="#c4b5fd"><animateMotion dur="3s" repeatCount="indefinite" path="M250 310 L 860 310"/></circle>
+  <circle class="dot" r="8" fill="#6ee7b7"><animateMotion dur="3s" begin="1.5s" repeatCount="indefinite" path="M860 340 L 250 340"/></circle>
+
+  <!-- volume -->
+  <g transform="translate(895 440)">
+    <ellipse cx="70" cy="0" rx="70" ry="14" fill="#1e3a8a"/>
+    <rect x="0" y="0" width="140" height="64" fill="#1e3a8a"/>
+    <ellipse cx="70" cy="64" rx="70" ry="14" fill="#1e40af"/>
+    <ellipse cx="70" cy="0" rx="70" ry="14" fill="#2563eb"/>
+    <text x="22" y="40" fill="#ffffff" font-size="16" font-weight="800">pgdata</text>
+  </g>
+  <line x1="965" y1="380" x2="965" y2="426" stroke="#60a5fa" stroke-width="3" class="flow"/>
+  <text x="620" y="478" fill="#93c5fd" font-size="14" font-weight="700">VOLUME: data survives</text>
+  <text x="620" y="498" fill="#93c5fd" font-size="14" font-weight="700">docker compose down + up</text>
+</svg>

@@ -13,7 +13,7 @@ type Article = {
   slug: string | null;
 };
 
-const filters = ["All articles", "DSA", "Core CS", "DBMS", "Programming", ".NET", "Career"] as const;
+const filters = ["All articles", "DSA", "Core CS", "DBMS", "Programming", ".NET", "DevOps", "Career"] as const;
 type BlogFilter = (typeof filters)[number];
 
 export function BlogFilterList({ articles }: { articles: Article[] }) {

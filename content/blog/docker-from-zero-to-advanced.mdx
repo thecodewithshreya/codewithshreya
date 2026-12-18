@@ -1,0 +1,434 @@
+# Docker from zero to advanced: images, containers, Compose and production builds
+
+Your Node.js API runs perfectly on your laptop. Your teammate clones it and gets `Error: Cannot find module 'pg'`. The server has Node 18, you have Node 22, and the database password lives only in your head. "It works on my machine" is not a joke at that point. It's a deployment blocker.
+
+Docker fixes this by shipping your machine's setup *with* the code: the OS files, the runtime, the packages and the start command, packed into one image that runs the same everywhere.
+
+This guide climbs from Level 0 to Level 6, all on one running example: a small Express API that counts visits in Postgres.
+
+1. **Level 0:** the mental model (image vs container vs VM)
+2. **Level 1:** run your first containers
+3. **Level 2:** write a Dockerfile for your own app
+4. **Level 3:** layers and the build cache (why builds are slow, and how to fix it)
+5. **Level 4:** ports, volumes and networks
+6. **Level 5:** Docker Compose for multi-container apps
+7. **Level 6:** production-ready images: multi-stage builds, non-root users, health checks and secrets
+
+The diagrams are animated. Watch each one for a loop or two.
+
+## Level 0: the mental model
+
+Two words carry the whole of Docker:
+
+- An **image** is a read-only snapshot of a filesystem plus a default command. Think of it as a class, or a recipe that has already been cooked and frozen.
+- A **container** is a running process started from an image, with its own thin writable layer on top. Think of it as an object, created from the class. You can start many containers from one image.
+
+![Animated diagram: docker build turns a Dockerfile into a stack of read-only image layers, then docker run starts three containers from the same image](/blog/docker/build-and-run.svg)
+
+A container is **not** a small virtual machine. A VM boots its own full operating system on virtual hardware. A container is an ordinary process on the host's Linux kernel. The kernel just gives it its own view of files, network and process IDs, so it looks isolated. On Windows and macOS, Docker Desktop runs a lightweight Linux VM in the background to provide that kernel.
+
+<table>
+  <thead>
+    <tr>
+      <th></th>
+      <th>Virtual machine</th>
+      <th>Container</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Includes</td>
+      <td>A full guest OS and kernel</td>
+      <td>Only the app's files; shares the host kernel</td>
+    </tr>
+    <tr>
+      <td>Starts in</td>
+      <td>Tens of seconds to minutes</td>
+      <td>Usually around a second</td>
+    </tr>
+    <tr>
+      <td>Typical size</td>
+      <td>Gigabytes</td>
+      <td>Tens to hundreds of megabytes</td>
+    </tr>
+    <tr>
+      <td>Isolation</td>
+      <td>Strong (separate kernel)</td>
+      <td>Good, but weaker (shared kernel)</td>
+    </tr>
+  </tbody>
+</table>
+
+<ArticleQuiz
+  question="You start three containers from the same image and write a file inside one of them. What happens to the other two?"
+  options={[
+    "They see the new file, because they share the image",
+    "Nothing; the file is in that container's own writable layer",
+    "The image is updated, so new containers get the file",
+    "Docker refuses: images are read-only"
+  ]}
+  answer="Nothing; the file is in that container's own writable layer"
+/>
+
+## Level 1: run your first containers
+
+Install Docker Desktop (Windows and macOS) or Docker Engine (Linux) from the [official Get Docker page](https://docs.docker.com/get-started/get-docker/). On Windows, Docker Desktop uses WSL 2. Then check it works:
+
+```bash
+docker run hello-world
+```
+
+Docker looked for the `hello-world` image locally, didn't find it, **pulled** it from Docker Hub (the default image registry), created a container, ran it, and printed a message. The container then exited, because its one job was done.
+
+Now something that keeps running, the Nginx web server:
+
+```bash
+docker run -d --name web -p 8080:80 nginx:alpine
+```
+
+- `-d` runs it detached, in the background.
+- `--name web` gives it a name, instead of a random one like `quirky_hopper`.
+- `-p 8080:80` maps port 8080 on your computer to port 80 inside the container.
+- `nginx:alpine` is the image name and **tag**. The tag picks a version; `alpine` variants are built on the tiny Alpine Linux.
+
+Open `http://localhost:8080` and you'll see the Nginx welcome page. Now the everyday commands:
+
+```bash
+docker ps                # running containers
+docker ps -a             # all containers, including stopped ones
+docker logs web          # what the container printed
+docker exec -it web sh   # open a shell inside it (type exit to leave)
+docker stop web          # stop it
+docker rm web            # delete the container (the image stays)
+docker images            # images you have locally
+```
+
+`docker rm` deletes the container and its writable layer. The `nginx:alpine` image stays, so the next `docker run` starts instantly.
+
+## Level 2: write a Dockerfile for your own app
+
+Here is the running example. Two files, `package.json` and `server.js`:
+
+```json
+{
+  "name": "visits-api",
+  "version": "1.0.0",
+  "main": "server.js",
+  "dependencies": {
+    "express": "^5.1.0",
+    "pg": "^8.13.0"
+  }
+}
+```
+
+```js
+const express = require("express");
+const { Pool } = require("pg");
+
+const app = express();
+const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+
+app.get("/health", (req, res) => res.json({ ok: true }));
+
+app.get("/visits", async (req, res) => {
+  await pool.query(
+    "CREATE TABLE IF NOT EXISTS visits (id SERIAL PRIMARY KEY, at TIMESTAMPTZ DEFAULT now())"
+  );
+  await pool.query("INSERT INTO visits DEFAULT VALUES");
+  const { rows } = await pool.query("SELECT count(*)::int AS total FROM visits");
+  res.json({ visits: rows[0].total });
+});
+
+const port = process.env.PORT || 3000;
+app.listen(port, "0.0.0.0", () => console.log(`API listening on ${port}`));
+```
+
+Run `npm install` once so you have a `package-lock.json`. Then add a file named `Dockerfile`, with no extension:
+
+```dockerfile
+FROM node:22-alpine
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --omit=dev
+COPY . .
+EXPOSE 3000
+CMD ["node", "server.js"]
+```
+
+Line by line:
+
+- `FROM node:22-alpine` starts from the official Node 22 image on Alpine Linux. Every Dockerfile starts from some base image.
+- `WORKDIR /app` creates `/app` and makes it the current folder for the following instructions.
+- `COPY package*.json ./` copies `package.json` and `package-lock.json` into the image.
+- `RUN npm ci --omit=dev` runs a command **while building** the image. It installs exact versions from the lockfile and skips dev dependencies.
+- `COPY . .` copies the rest of your project.
+- `EXPOSE 3000` documents the port the app listens on. It doesn't publish anything by itself; `-p` does that.
+- `CMD [...]` is the command a container runs **when it starts**.
+
+`RUN` runs at build time and `CMD` at start time. Mixing them up is a classic beginner bug.
+
+Next to the Dockerfile, add a `.dockerignore`. It stops local junk and secrets from being sent to the build:
+
+```text
+node_modules
+npm-debug.log
+.git
+.env
+```
+
+Without it, `COPY . .` would copy your local `node_modules` (built for your OS, not Alpine) and your `.env` file into the image.
+
+Build and run:
+
+```bash
+docker build -t visits-api:1.0 .
+docker run -d --name api -p 3000:3000 visits-api:1.0
+curl http://localhost:3000/health
+```
+
+`-t visits-api:1.0` tags the image with a name and version. The final `.` is the **build context**: the folder whose files `COPY` can see. `/health` answers with `{"ok":true}`. `/visits` fails for now, because there's no database yet. Level 5 fixes that.
+
+Note `app.listen(port, "0.0.0.0")`. Inside a container, an app that listens only on `127.0.0.1` can't be reached through `-p`. Binding to all interfaces avoids that trap.
+
+## Level 3: layers and the build cache
+
+Each `FROM`, `COPY` and `RUN` instruction produces a **layer**: a read-only set of file changes stacked on the one below. When you rebuild, Docker checks each instruction in order. If the instruction and its input files are unchanged, it reuses the cached layer. The first time something changes, that layer **and every layer above it** rebuild.
+
+That's why the Dockerfile above copies `package*.json` before the rest of the code:
+
+![Animated diagram: editing server.js makes the slow Dockerfile order reinstall all packages, while the fast order keeps npm ci cached and rebuilds only the code layer](/blog/docker/layer-cache.svg)
+
+In the slow order (`COPY . .` then `RUN npm ci`), every code change invalidates the copy, so `npm ci` runs again on every build. In the fast order, `npm ci` stays cached until `package.json` or the lockfile actually changes. On a real project that's the difference between a build of several minutes and one of a few seconds.
+
+Rule of thumb: **order instructions from least to most frequently changed.** Base image first, dependencies next, your source code last.
+
+Two more layer facts that matter later:
+
+- Deleting a file in a later layer doesn't shrink the image. The earlier layer still contains it. Clean up inside the same `RUN` that created the files.
+- `docker history visits-api:1.0` lists every layer and its size, so you can see what makes an image big.
+
+<ArticleQuiz
+  question="You change only README.md and rebuild the fast-order Dockerfile. Which step runs again?"
+  options={[
+    "FROM node:22-alpine",
+    "RUN npm ci --omit=dev",
+    "COPY . . (and the steps after it)",
+    "Nothing; README.md isn't code"
+  ]}
+  answer="COPY . . (and the steps after it)"
+/>
+
+## Level 4: ports, volumes and networks
+
+A container is isolated by default: no published ports, a disposable filesystem, and its own network. Three features open those doors on purpose.
+
+![Animated diagram: a request goes from the browser on localhost:8080 through the 8080:3000 port map to the api container, which talks to the db container by name over a Docker network; Postgres stores its data in the pgdata volume](/blog/docker/ports-network-volume.svg)
+
+### Ports: reach a container from your computer
+
+`-p HOST:CONTAINER` forwards a port. `-p 8080:3000` means "traffic to port 8080 on my computer goes to port 3000 in the container". The left number is yours to choose; the right one must match what the app listens on.
+
+### Volumes: keep data when the container goes away
+
+Anything written inside a container disappears with `docker rm`. Databases need storage that outlives the container. That's a **volume**:
+
+```bash
+docker volume create pgdata
+docker run -d --name db \
+  -e POSTGRES_PASSWORD=devpass \
+  -v pgdata:/var/lib/postgresql/data \
+  postgres:17-alpine
+```
+
+You can now delete and recreate the `db` container as often as you like. The data stays in `pgdata`.
+
+There's a second kind of mount, the **bind mount**, which maps a folder from your computer into the container. It's handy in development, because edits on your laptop show up inside the container immediately:
+
+```bash
+docker run -v "$(pwd)":/app ...      # macOS/Linux shells
+docker run -v "${PWD}:/app" ...      # Windows PowerShell
+```
+
+Use named volumes for data the container owns (databases), and bind mounts for files you edit yourself (source code during development).
+
+### Networks: let containers talk to each other
+
+Containers on the same user-defined network can reach each other **by container name**, through Docker's built-in DNS:
+
+```bash
+docker rm -f db api            # remove the earlier containers, if they exist
+docker network create app-net
+docker run -d --name db --network app-net -e POSTGRES_PASSWORD=devpass postgres:17-alpine
+docker run -d --name api --network app-net -p 3000:3000 \
+  -e DATABASE_URL=postgres://postgres:devpass@db:5432/postgres \
+  visits-api:1.0
+```
+
+Look at the host in `DATABASE_URL`: it's `db`, the container's name, not `localhost`. Inside the `api` container, `localhost` means the `api` container itself.
+
+That's already a lot of flags to remember and type in the right order. Level 5 replaces them with one file.
+
+## Level 5: Docker Compose
+
+Docker Compose describes a whole app (services, ports, environment, volumes, networks) in one YAML file and starts it with one command. Create `compose.yaml` next to the Dockerfile:
+
+```yaml
+services:
+  api:
+    build: .
+    ports:
+      - "8080:3000"
+    environment:
+      DATABASE_URL: postgres://app:${DB_PASSWORD}@db:5432/app
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: app
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d app"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:
+```
+
+Compose reads `${DB_PASSWORD}` from your shell or from a `.env` file in the same folder. Your `.dockerignore` already keeps that file out of the image. Create it with a local-only password:
+
+```text
+DB_PASSWORD=change-me-locally
+```
+
+What this file gives you for free:
+
+- **A network.** Compose puts both services on one network, named after the project folder (for example `visits-api_default`), so `api` reaches the database at the host name `db`.
+- **Startup order that actually waits.** `depends_on` with `condition: service_healthy` holds back `api` until Postgres passes its `pg_isready` health check. Without the condition, Compose only waits for the db container to *start*, and the database may not accept connections yet.
+- **A named volume**, `pgdata`, so the visit count survives restarts.
+
+Run it:
+
+```bash
+docker compose up -d --build   # build the api image and start everything
+docker compose ps              # status of each service
+docker compose logs -f api     # follow the api's logs
+curl http://localhost:8080/visits
+```
+
+Call `/visits` a few times and the count goes up. Then:
+
+```bash
+docker compose down      # stop and remove containers and the network
+docker compose up -d     # start again: the count is still there
+docker compose down -v   # also delete volumes: the count is gone
+```
+
+`down -v` is the one to be careful with. It deletes the database volume.
+
+## Level 6: production-ready images
+
+The image works. A production image should also be small, run as a non-root user, report its own health and contain no secrets.
+
+### Multi-stage builds
+
+Say the project moves to TypeScript. Now building needs the compiler and dev dependencies, but running needs only the compiled JavaScript. A **multi-stage build** uses one stage to build and a fresh, clean stage to run:
+
+![Animated diagram: the build stage holds dev dependencies, source and the compiler; only the compiled dist folder is copied into a small final image that runs as a non-root user](/blog/docker/multi-stage.svg)
+
+```dockerfile
+# Stage 1: build
+FROM node:22-alpine AS build
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY . .
+RUN npm run build
+
+# Stage 2: run
+FROM node:22-alpine
+WORKDIR /app
+ENV NODE_ENV=production
+COPY package*.json ./
+RUN npm ci --omit=dev && npm cache clean --force
+COPY --from=build /app/dist ./dist
+USER node
+EXPOSE 3000
+HEALTHCHECK --interval=30s --timeout=3s \
+  CMD wget -qO- http://localhost:3000/health || exit 1
+CMD ["node", "dist/server.js"]
+```
+
+Only the last stage becomes the image. The compiler, the dev dependencies and the TypeScript source stay behind in the `build` stage. `npm cache clean` runs in the **same** `RUN` as the install, so the cache never lands in a layer.
+
+### Run as a non-root user
+
+By default, a container's process runs as `root`. If an attacker breaks into your app, root inside the container makes the next step easier. The official Node images include an unprivileged user called `node`, and `USER node` switches to it for everything after that line, including the running app.
+
+### Health checks
+
+`HEALTHCHECK` tells Docker how to test whether the app actually works, not just whether the process is alive. `docker ps` then shows `healthy` or `unhealthy`, and orchestrators can restart or replace unhealthy containers. Alpine images include `wget` through BusyBox, which is why the check above uses it.
+
+### Keep secrets out of images
+
+Anything written into the Dockerfile with `ENV` or `ARG` can be read back by anyone who has the image, for example with `docker history` or `docker inspect`. So:
+
+- Pass secrets at **run time**: `docker run -e`, `env_file:` in Compose, or your platform's secret store.
+- Keep `.env` in `.dockerignore`.
+- If a build step needs a secret (a private npm token, say), use BuildKit's `RUN --mount=type=secret`, which doesn't save the secret in a layer.
+
+### Pin versions and limit resources
+
+- Prefer `node:22-alpine` to `node:latest`. `latest` moves without warning, so last month's build and today's may differ.
+- Cap a container so one bug can't starve the machine: `docker run --memory 512m --cpus 1 ...`.
+
+<ArticleQuiz
+  question="In a multi-stage build, which files end up in the final image?"
+  options={[
+    "Everything from every stage",
+    "Only what the last stage creates or copies, including COPY --from",
+    "Only the files listed in .dockerignore",
+    "Only the build stage's node_modules"
+  ]}
+  answer="Only what the last stage creates or copies, including COPY --from"
+/>
+
+## Debugging cheat sheet
+
+```bash
+docker logs -f api                  # follow output; most crashes explain themselves here
+docker exec -it api sh              # look around inside a running container
+docker inspect api                  # full config: env, mounts, network, IP
+docker run --rm -it visits-api:1.0 sh   # start a throwaway shell from the image
+docker system df                    # what is using disk space
+docker image prune                  # delete dangling images
+```
+
+`docker system prune` frees much more: stopped containers, unused networks, dangling images and build cache. Adding `--volumes` also deletes unused volumes, including databases you meant to keep, so read the prompt before you confirm.
+
+## Common mistakes
+
+- **App listens on `127.0.0.1`.** The container runs, but `-p` can't reach it. Listen on `0.0.0.0`.
+- **Using `localhost` to reach another container.** Use the service or container name, like `db`.
+- **No `.dockerignore`.** Your host's `node_modules`, `.git` and `.env` leak into the image, and builds slow down.
+- **`COPY . .` before installing dependencies.** Every code change reinstalls all packages.
+- **Expecting data to survive `docker rm` without a volume.** It doesn't.
+- **`docker compose down -v` "to clean up".** It deletes your database volume too.
+- **Secrets in `ENV`.** They're readable by anyone with the image.
+
+## Summary
+
+- An **image** is a frozen, layered filesystem plus a start command. A **container** is a running process made from it, with a disposable writable layer.
+- A **Dockerfile** builds the image. Order instructions from least to most frequently changed to keep the build cache useful.
+- **Ports** let you in, **volumes** keep data, and **networks** let containers find each other by name.
+- **Compose** turns all of that into one `compose.yaml` and `docker compose up`.
+- In production, use **multi-stage builds**, **`USER node`**, a **`HEALTHCHECK`**, pinned tags and run-time secrets.
+
+**Your challenge:** containerize a project you've already built. Write its Dockerfile and `.dockerignore`, add a `compose.yaml` with its database, and check that its data survives `docker compose down` followed by `docker compose up`.

@@ -1275,6 +1275,14 @@ html.light .floating-cube {
   letter-spacing: -0.02em;
 }
 
+.article-content h3 {
+  margin-top: 2rem;
+  color: #f3f4f6;
+  font-size: 1.25rem;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
 .article-content strong {
   color: #f3f4f6;
   font-weight: 650;
@@ -1396,6 +1404,7 @@ html.light .article-content {
 }
 
 html.light .article-content h2,
+html.light .article-content h3,
 html.light .article-content strong,
 html.light .article-content th {
   color: #111827;

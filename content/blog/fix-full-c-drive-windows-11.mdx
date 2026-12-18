@@ -1,0 +1,203 @@
+# How I fixed a full C drive on Windows 11 (and gave it 100 GB from D)
+
+The C: bar in File Explorer had turned red. Windows Update failed with "not enough space", `npm install` died halfway, and the laptop got slower each day. Meanwhile D:, on the same SSD, was mostly empty.
+
+The obvious fix is "take 100 GB from D and give it to C". Then you open Disk Management, right-click C:, and **Extend Volume is greyed out**.
+
+This guide does it in the order that worked:
+
+1. Free the space Windows is quietly wasting (about 10 minutes, no risk).
+2. Understand why Extend Volume is greyed out.
+3. Move 100 GB from D: to C: with the free MiniTool Partition Wizard, which is how I did it. A built-in alternative is at the end.
+
+Every Settings step below has a button. **On a Windows 10 or 11 PC, click it and Windows Settings opens straight on that page.** Your browser will ask "Open Settings?" first. On a phone or Mac the buttons do nothing, but the click path is printed on each one.
+
+## Step 0: see what is actually eating C:
+
+Don't delete anything yet. First, find out where the space went.
+
+<SettingsLink uri="ms-settings:storagesense" path={["Settings", "System", "Storage"]} />
+
+Wait a few seconds for the categories to load. If you don't see them all, click **Show more categories**. You'll usually find the space in one of these:
+
+<table>
+  <thead>
+    <tr>
+      <th>Category</th>
+      <th>What it usually is</th>
+      <th>Safe to clean?</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Temporary files</td>
+      <td>Update leftovers, Downloads, Recycle Bin, caches</td>
+      <td>Mostly, but check Downloads first</td>
+    </tr>
+    <tr>
+      <td>Installed apps</td>
+      <td>Games, IDEs, Android emulators, Docker images</td>
+      <td>Uninstall what you don't use</td>
+    </tr>
+    <tr>
+      <td>System &amp; reserved</td>
+      <td>Hibernation file, page file, restore points</td>
+      <td>Partly (see below)</td>
+    </tr>
+    <tr>
+      <td>Other / Documents</td>
+      <td><code>node_modules</code>, videos, old project folders</td>
+      <td>You decide</td>
+    </tr>
+  </tbody>
+</table>
+
+Write down the free space on C: now. You'll compare it at the end.
+
+## Step 1: free space without touching partitions
+
+### Clean temporary files
+
+<SettingsLink uri="ms-settings:storagesense" path={["Settings", "System", "Storage", "Temporary files"]} />
+
+Tick **Windows Update Cleanup**, **Delivery Optimization Files**, **Temporary files** and **Recycle Bin**. Leave **Downloads** unticked until you've looked inside the folder, because it deletes everything there. Click **Remove files**.
+
+If you recently upgraded Windows, **Previous Windows installation(s)** can be 20 GB or more. Remove it only once you're sure you won't roll back.
+
+### Turn on Storage Sense so it stays clean
+
+<SettingsLink uri="ms-settings:storagepolicies" path={["Settings", "System", "Storage", "Storage Sense"]} />
+
+Switch on **Automatic User content cleanup**. Then set the Recycle Bin and Downloads rules you're comfortable with. Windows will now clear temporary files on its own when space runs low.
+
+### Remove apps by size
+
+<SettingsLink uri="ms-settings:appsfeatures" path={["Settings", "Apps", "Installed apps"]} />
+
+Change **Sort by** to **Size (large to small)**. Old games, a second copy of Visual Studio, and emulator images often sit at the top.
+
+### Send new files to D: by default
+
+<SettingsLink uri="ms-settings:savelocations" path={["Settings", "System", "Storage", "Advanced storage settings", "Where new content is saved"]} />
+
+Set new apps, documents, music, photos and videos to save on D:. This doesn't move existing files, but it stops C: filling up again.
+
+### The deeper cleanup tools
+
+Some space is only reachable through older tools. Press <kbd>Win</kbd> + <kbd>R</kbd>, paste a command and press Enter.
+
+Disk Cleanup with the system-files option:
+
+```text
+cleanmgr
+```
+
+Pick C:, click **Clean up system files**, pick C: again, then tick the large entries.
+
+The hibernation file, `hiberfil.sys`, is often as big as your RAM. If you never use **Hibernate**, run this in **Terminal (Admin)** (right-click Start → Terminal (Admin)):
+
+```powershell
+powercfg /h off
+```
+
+This also turns off Fast Startup, which depends on hibernation. Most people don't notice the difference. To undo it, run `powercfg /h on`.
+
+Developers should also hunt for `node_modules` folders in old projects. They often hold gigabytes each, and `npm install` brings them back whenever you need them.
+
+Now check Storage again. If C: has at least 15–20% free, you may not need to touch partitions at all. Mine still didn't have enough room, so the real fix was more space.
+
+## Step 2: why "Extend Volume" is greyed out
+
+Open Disk Management: right-click the **Start** button → **Disk Management**. Or press <kbd>Win</kbd> + <kbd>R</kbd> and run:
+
+```text
+diskmgmt.msc
+```
+
+You can also see the same disks in Settings, which is easier to read:
+
+<SettingsLink uri="ms-settings:disksandvolumes" path={["Settings", "System", "Storage", "Advanced storage settings", "Disks & volumes"]} />
+
+Here's the rule that catches everyone. **A partition can only grow into unallocated space directly to its right.** Disk Management doesn't move partitions around to make room.
+
+So shrinking D: doesn't help on its own. Shrink always frees space at the **end** of D:. That puts the free space on the far side of D:, and C: can't reach it.
+
+![Diagram: shrinking D leaves unallocated space after D, so Extend Volume on C is greyed out until the free space is next to C](/blog/full-c-drive/why-extend-is-greyed-out.svg)
+
+The fix is to get that 100 GB into position 3 of the diagram, directly after C:. Disk Management can't do that while D: holds data. A partition manager like MiniTool can: it moves D: aside and hands the space to C: in one job.
+
+<ArticleQuiz
+  question="You shrank D: by 100 GB. The unallocated space appears after D:. Why is Extend Volume on C: still greyed out?"
+  options={[
+    "C: is the system drive, so it can never be resized",
+    "The free space is not directly to the right of C:",
+    "You must restart Windows after every shrink",
+    "100 GB is above the size Extend Volume can add"
+  ]}
+  answer="The free space is not directly to the right of C:"
+/>
+
+## Before you change any partition
+
+Partition changes are usually safe, but a power cut or a mistake halfway can cost you a whole drive. Spend five minutes on this first:
+
+- **Back up D:** to an external drive or cloud storage. MiniTool moves D:'s data across the disk, and the built-in method deletes D: completely.
+- **Plug in the charger** and close every app that uses D:.
+- **If BitLocker is on**, save your recovery key first. Open the next button and click **Device encryption**, or search Start for "Manage BitLocker".
+
+<SettingsLink uri="ms-settings:deviceencryption" path={["Settings", "Privacy & security", "Device encryption"]} />
+
+- **Check the disk layout.** In Disk Management, confirm that C: and D: are on the **same disk** (both on "Disk 0", for example). Space cannot move between two physical drives.
+
+## Step 3: give C: 100 GB from D: with MiniTool Partition Wizard
+
+This is what I used. The free edition, MiniTool Partition Wizard Free, can take space from D: and add it to C: in one job, without deleting D: or your files.
+
+![Diagram: the MiniTool route extends C by taking 100 GB from D in one job and a restart. The built-in route deletes D, extends C, then recreates D](/blog/full-c-drive/two-routes.svg)
+
+1. Download **MiniTool Partition Wizard Free** from MiniTool's own website, not a download mirror. During setup, untick any extra software it offers to install.
+2. Open it. The main screen shows a **disk map**: one bar per disk, with C: and D: side by side, like the diagrams above.
+3. Right-click **C:** → **Extend**. You can also select C: and click **Extend Partition** in the left panel.
+4. Next to **Take Free Space from**, pick **D:**.
+5. Drag the slider until C: grows by **100 GB**. The window shows C:'s new size as you drag. Leave enough free space on D: for its files.
+6. Click **OK**. Nothing has changed on the disk yet. The disk map just previews the new layout as a pending operation.
+7. Click **Apply** at the bottom-left, then **Yes** to confirm.
+8. MiniTool can't resize C: while Windows is running from it, so it asks to **restart**. Accept, and it finishes the job on a progress screen before Windows starts. This can take from a few minutes to an hour, depending on how much data sits on D:. **Don't turn off the laptop or close the lid while it runs.**
+9. Windows starts with a bigger C: and a smaller D:. Your files on D: stay where they were.
+
+If a small **Recovery** partition sits between C: and D:, MiniTool works around it the same way. Don't delete it unless you know how to recreate Windows Recovery.
+
+## Alternative: built-in tools only (delete and recreate D:)
+
+If you'd rather not install anything, Disk Management can do it, but D: has to be emptied first.
+
+1. Copy everything on D: to your backup drive, and check the copy opens.
+2. In Disk Management, right-click **D:** → **Delete Volume** → **Yes**. D: turns into black-bar **Unallocated** space, directly after C:.
+3. Right-click **C:** → **Extend Volume** → **Next**.
+4. In **Select the amount of space in MB**, type `102400`. Disk Management counts 1 GB as 1024 MB, so 100 × 1024 = 102400. Click **Next** → **Finish**.
+5. Right-click the remaining **Unallocated** space → **New Simple Volume**. Keep the full size, assign the letter **D**, format as **NTFS**, and finish.
+6. Copy your files back to D:.
+
+Programs that were installed on D: won't start now, because their registry entries point to files that were deleted. Reinstall them. That's the main reason I used MiniTool instead.
+
+## Check the result
+
+Open Storage again and compare with the number you wrote down in Step 0:
+
+<SettingsLink uri="ms-settings:storagesense" path={["Settings", "System", "Storage"]} />
+
+In the diagram's example, C: went from 120 GB with 5 GB free to 220 GB with about 105 GB free, and D: still had 256 GB.
+
+## Mistakes to avoid
+
+- **Shrinking D: and expecting C: to grow.** That only works once the free space is next to C:.
+- **Using a "cleaner" app that promises gigabytes.** Settings and Disk Cleanup already remove the safe files. Registry cleaners free almost nothing.
+- **Deleting `C:\Windows\WinSxS` or `C:\Windows\Installer` by hand.** They look huge, but Windows needs them. Clean them only through Disk Cleanup.
+- **Moving `Program Files` to D: by dragging.** Installed apps break. Uninstall and reinstall to D: instead.
+- **Skipping the backup "just this once".** Partition jobs rarely fail, but when one does, the data on that drive usually goes with it.
+
+## Summary
+
+A full C: drive is two problems. Clean up first: temporary files, Storage Sense, large apps, the hibernation file and a new default save location usually win back 10–40 GB in minutes. If that isn't enough, give C: more space. Free space has to sit directly to the right of C: before **Extend Volume** works. MiniTool Partition Wizard Free does that for you: Extend C:, take the space from D:, Apply, and let it restart. The built-in alternative is deleting D:, extending C: and recreating D:.
+
+**Your challenge:** open the first Storage button above and note the three biggest categories on your C: drive. If **Temporary files** is in the top three, you can probably skip partitioning altogether.
