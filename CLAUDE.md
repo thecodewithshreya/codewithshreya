@@ -96,6 +96,8 @@ Vocabulary preparation for SSC, Banking, Railway, DSSSB, RCFL and BECIL, all und
 
 ### Theming
 
+The look is a plain technical publication: IBM Plex Sans/Mono (`next/font`, set in `app/layout.tsx`), neutral surfaces, 1px borders. Avoid gradients, glows, large soft shadows, hover lifts, scroll-in animations and pill shapes. Semibold (600) is the heaviest weight; `font-bold`/`font-black` map to it in `tailwind.config.ts`.
+
 `darkMode: "class"`: `dark:` utilities follow `html.dark` / `html.light` (set by the inline theme script in `app/layout.tsx` and `components/theme-toggle.tsx`), not the OS. `app/globals.css` also remaps legacy utilities under `html.light` (e.g. `html.light .text-white { color: #111827 }`). Two consequences: use `!text-white` for white text on coloured backgrounds, and never `@apply` an overridden utility inside a component class (Tailwind copies the override too; `.button-primary` sets `color` directly for this reason). Colour has one meaning each: violet = brand, links and GATE; cyan = job prep; blue = English; emerald = correct/done; amber = warnings; rose = wrong/errors. Card colours come from the subject's track via `lib/palette.ts` (the stored `color` columns are no longer displayed), and difficulty levels are neutral dot badges, not green/red. `html.light` darkens `text-violet-300/400` and `text-cyan-300`. Tailwind scans `lib/` too, so class names may live there. The compiler has its own light/dark switch; `.compiler-dark` / `.compiler-light` scopes in `globals.css` keep it readable in every combination.
 
 ### Prisma

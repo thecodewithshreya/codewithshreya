@@ -3,7 +3,6 @@ import Script from "next/script";
 import { ArrowRight, BookOpen, Code2, PenLine, PlayCircle } from "lucide-react";
 import { ArticleCard } from "@/components/content-cards";
 import { DailyQuestionCard } from "@/components/daily-question-card";
-import { Reveal } from "@/components/motion/reveal";
 import { SectionHeading } from "@/components/section-heading";
 import { SubjectCard } from "@/components/subject-cards";
 import { getDailyQuestion } from "@/lib/daily-question";
@@ -54,19 +53,15 @@ export default async function Home() {
       />
 
       <section className="premium-hero relative overflow-hidden border-b border-line">
-        <div className="premium-hero-glow absolute inset-0" />
-        <Reveal className="container-page relative flex flex-col items-center py-20 text-center lg:py-28">
-          <p className="rounded-full border border-violet-500/30 bg-violet-500/10 px-4 py-1.5 text-xs font-semibold text-violet-300">
-            Free · GATE CSE · Placements
-          </p>
-          <h1 className="mt-6 max-w-3xl text-4xl font-black leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-6xl">
-            Crack GATE and land your{" "}
-            <span className="text-violet-600 dark:text-violet-300">first tech job.</span>
+        <div className="container-page relative py-14 lg:py-20">
+          <p className="eyebrow">Free · GATE CSE · Placements</p>
+          <h1 className="mt-4 max-w-3xl text-4xl font-bold leading-[1.1] tracking-tight text-white sm:text-5xl lg:text-6xl">
+            Crack GATE and land your first tech job.
           </h1>
-          <p className="mt-5 max-w-xl text-base leading-7 text-gray-300">
+          <p className="mt-5 max-w-xl text-lg leading-8 text-gray-300">
             Computer science explained simply, with lectures, quizzes and past papers organised by subject.
           </p>
-          <div className="mt-8 flex flex-wrap justify-center gap-3">
+          <div className="mt-8 flex flex-wrap gap-3">
             <Link href={tracks.gate.href} className="button-primary">
               Prepare for GATE <ArrowRight size={16} />
             </Link>
@@ -74,15 +69,15 @@ export default async function Home() {
               Prepare for jobs
             </Link>
           </div>
-          <dl className="mt-12 grid w-full max-w-2xl grid-cols-2 gap-6 sm:grid-cols-4">
+          <dl className="mt-12 flex flex-wrap gap-x-10 gap-y-3 border-t border-line pt-6">
             {stats.map((stat) => (
-              <div key={stat.label} className="flex flex-col-reverse">
-                <dt className="text-xs text-gray-400">{stat.label}</dt>
-                <dd className="text-3xl font-black text-white">{stat.value}</dd>
+              <div key={stat.label} className="flex flex-row-reverse items-baseline gap-2">
+                <dt className="text-sm text-gray-400">{stat.label}</dt>
+                <dd className="text-lg font-semibold tabular-nums text-white">{stat.value}</dd>
               </div>
             ))}
           </dl>
-        </Reveal>
+        </div>
       </section>
 
       {articles.length ? (
@@ -105,16 +100,14 @@ export default async function Home() {
 
       <section className="py-16">
         <div className="container-page">
-          <SectionHeading centered eyebrow="Start learning" title="Learn the way that suits you" />
-          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <SectionHeading eyebrow="Start learning" title="Learn the way that suits you" />
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {paths.map(({ title, text, href, icon: Icon, count }) => (
-              <Link key={href} href={href} className="group card p-6 hover:border-violet-400/60">
-                <span className="grid h-11 w-11 place-items-center rounded-xl bg-violet-500/10 text-violet-300">
-                  <Icon size={22} aria-hidden />
-                </span>
-                <h3 className="mt-5 flex items-center justify-between text-lg font-bold text-white">
+              <Link key={href} href={href} className="group card card-hover p-5">
+                <Icon size={20} aria-hidden className="text-violet-300" />
+                <h3 className="mt-4 flex items-center justify-between text-lg font-bold text-white">
                   {title}
-                  <ArrowRight size={16} className="text-gray-500 transition group-hover:translate-x-1 group-hover:text-violet-300" />
+                  <ArrowRight size={16} className="text-gray-500 transition-colors group-hover:text-violet-300" />
                 </h3>
                 <p className="mt-2 text-sm leading-6 text-gray-400">{text}</p>
                 <p className="mt-4 text-xs font-semibold text-gray-500">{count}</p>
@@ -151,12 +144,14 @@ export default async function Home() {
       </section>
 
       <section className="container-page pb-20">
-        <div className="card flex flex-col items-center px-6 py-14 text-center">
-          <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">Not sure where to start?</h2>
-          <p className="mt-4 max-w-lg leading-7 text-gray-400">
+        <div className="card flex flex-col justify-between gap-6 p-6 sm:p-10 lg:flex-row lg:items-center">
+          <div>
+          <h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">Not sure where to start?</h2>
+          <p className="mt-3 max-w-lg leading-7 text-gray-400">
             Pick your goal and follow the path: subjects in order, with a quiz after each one.
           </p>
-          <div className="mt-8 flex flex-wrap justify-center gap-3">
+          </div>
+          <div className="flex shrink-0 flex-wrap gap-3">
             <Link href={tracks.gate.href} className="button-primary">
               GATE CSE path <ArrowRight size={16} />
             </Link>

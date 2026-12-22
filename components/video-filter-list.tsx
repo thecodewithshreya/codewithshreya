@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, Search, X } from "lucide-react";
 import { VideoCard } from "@/components/content-cards";
-import { StaggerReveal } from "@/components/motion/reveal";
 
 type Video = {
   title: string;
@@ -123,10 +122,10 @@ export function VideoFilterList({ videos }: { videos: Video[] }) {
               key={filter}
               type="button"
               onClick={() => chooseFilter(filter)}
-              className={`rounded-lg px-4 py-2 text-sm font-medium transition ${
+              className={`rounded-md px-3 py-1.5 text-sm transition-colors ${
                 active
-                  ? "bg-amber-500 text-gray-950 shadow-lg shadow-amber-950/15"
-                  : "border border-line bg-white/70 text-slate-600 hover:border-amber-400/60 hover:text-slate-950 dark:bg-white/[0.025] dark:text-gray-400 dark:hover:text-white"
+                  ? "bg-violet-600 !text-white"
+                  : "border border-line bg-white/70 text-slate-600 hover:border-violet-500/60 hover:text-slate-950 dark:bg-white/[0.025] dark:text-gray-400 dark:hover:text-white"
               }`}
               aria-pressed={active}
             >
@@ -192,11 +191,11 @@ export function VideoFilterList({ videos }: { videos: Video[] }) {
             </div>
           </div>
         </div>
-        <StaggerReveal className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {visibleVideos.map((video) => (
             <VideoCard key={video.title} video={video} />
           ))}
-        </StaggerReveal>
+        </div>
         {filteredVideos.length === 0 ? (
           <div className="rounded-xl border border-line bg-white/70 p-6 text-sm text-slate-500 dark:bg-white/[0.035] dark:text-gray-400">
             No videos found. Try another search or change the selected section.

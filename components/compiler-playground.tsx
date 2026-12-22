@@ -255,17 +255,17 @@ export function CompilerPlayground() {
   }
 
   return (
-    <div className={`overflow-hidden rounded-2xl border shadow-2xl ${
+    <div className={`overflow-hidden rounded-lg border ${
       isCompilerLight ? "compiler-light border-slate-200 bg-white" : "compiler-dark border-line bg-[#090d18]"
     }`}>
       <div className={`border-b px-4 py-4 sm:px-5 ${
         isCompilerLight
-          ? "border-slate-200 bg-gradient-to-r from-violet-50 via-white to-cyan-50"
-          : "border-line bg-gradient-to-r from-violet-500/10 via-panel to-cyan-500/5"
+          ? "border-slate-200 bg-white"
+          : "border-line bg-panel"
       }`}>
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <div>
-            <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.22em] text-violet-300">
+            <span className="inline-flex items-center gap-2 text-sm font-medium text-violet-300">
               <Code2 size={15} /> Online compiler
             </span>
             <h1 className={`mt-2 text-2xl font-black ${isCompilerLight ? "text-slate-950" : "text-white"}`}>

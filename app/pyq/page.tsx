@@ -49,7 +49,7 @@ export default async function PyqPage({ searchParams }: { searchParams: Promise<
       </section>
 
       <section className="container-page py-16">
-        <div className="card overflow-hidden border-violet-500/20 bg-gradient-to-br from-indigo-600/20 via-panel to-purple-500/10 p-8 sm:p-12">
+        <div className="card overflow-hidden p-8 sm:p-12">
           <div className="grid items-center gap-8 md:grid-cols-[auto_1fr_auto]">
             <span className="grid h-16 w-16 place-items-center rounded-xl bg-violet-500/15 text-violet-300">
               <Trophy size={30} />

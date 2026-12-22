@@ -28,7 +28,6 @@ export function TrackPage({
   return (
     <>
       <section className="premium-hero relative overflow-hidden border-b border-line">
-        <div className="premium-hero-glow absolute inset-0" />
         <div className="container-page relative py-12 sm:py-16">
           <p className="eyebrow">{track.label}</p>
           <h1 className="mt-3 max-w-3xl text-4xl font-black leading-tight tracking-tight text-white sm:text-5xl">

@@ -14,7 +14,7 @@ export function ArticleQuiz({ question, options, answer }: ArticleQuizProps) {
   const isCorrect = selected === answer;
 
   return (
-    <section className="my-8 rounded-2xl border border-violet-500/20 bg-violet-500/[0.06] p-5 sm:p-6">
+    <section className="my-8 rounded-lg border border-line bg-panel p-5 sm:p-6">
       <p className="eyebrow">Quick check</p>
       <h2 className="mt-2 text-lg font-semibold">{question}</h2>
       <div className="mt-4 grid gap-2">

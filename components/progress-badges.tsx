@@ -9,7 +9,7 @@ export function ArticleReadBadge({ slug }: { slug: string }) {
   if (!read) return null;
 
   return (
-    <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/30 bg-black/20 px-2.5 py-1 text-xs font-medium text-emerald-300">
+    <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-600 dark:text-emerald-400">
       <CheckCircle2 size={12} />
       Read
     </span>

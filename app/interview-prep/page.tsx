@@ -97,7 +97,7 @@ export default async function InterviewPrepPage() {
       ) : null}
 
       <section className="container-page pb-16">
-        <div className="card grid gap-6 border-cyan-500/20 bg-gradient-to-br from-cyan-500/10 via-panel to-violet-500/10 p-7 sm:p-10 md:grid-cols-[1fr_auto] md:items-center">
+        <div className="card grid gap-6 p-7 sm:p-10 md:grid-cols-[1fr_auto] md:items-center">
           <div>
             <p className="eyebrow flex items-center gap-2">
               <BriefcaseBusiness size={15} /> Practice like the real round

@@ -13,7 +13,7 @@ export function ReadingProgress() {
   return (
     <motion.div
       aria-hidden
-      className="fixed left-0 top-16 z-40 h-0.5 w-full origin-left bg-gradient-to-r from-indigo-500 via-violet-500 to-purple-500"
+      className="fixed left-0 top-16 z-40 h-0.5 w-full origin-left bg-violet-600"
       style={{ scaleX }}
     />
   );

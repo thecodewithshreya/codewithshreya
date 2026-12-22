@@ -54,7 +54,7 @@ export function DynamicArticleContent({ content }: DynamicArticleContentProps) {
 
         if (block.type === "table") {
           return (
-            <div key={index} className="my-8 overflow-x-auto rounded-2xl border border-line">
+            <div key={index} className="my-8 overflow-x-auto rounded-lg border border-line">
               <table className="min-w-full border-collapse text-left text-sm">
                 <thead className="bg-slate-100 text-slate-950 dark:bg-white/[0.06] dark:text-white">
                   <tr>
@@ -84,7 +84,7 @@ export function DynamicArticleContent({ content }: DynamicArticleContentProps) {
         if (block.type === "image") {
           return (
             <figure key={index} className="my-8">
-              <img src={block.src} alt={block.alt} loading="lazy" className="rounded-2xl border border-line" />
+              <img src={block.src} alt={block.alt} loading="lazy" className="rounded-lg border border-line" />
               {block.alt ? (
                 <figcaption className="mt-2 text-center text-sm text-gray-500">{block.alt}</figcaption>
               ) : null}

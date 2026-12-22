@@ -11,13 +11,16 @@ const config: Config = {
   ],
   theme: {
     extend: {
+      fontFamily: {
+        sans: ["var(--font-sans)", "system-ui", "sans-serif"],
+        mono: ["var(--font-mono)", "Consolas", "monospace"],
+      },
+      // Semibold is the heaviest weight on the site; heavier utilities map to it.
+      fontWeight: { bold: "600", extrabold: "600", black: "600" },
       colors: {
         ink: "rgb(var(--color-ink) / <alpha-value>)",
         panel: "rgb(var(--color-panel) / <alpha-value>)",
         line: "rgb(var(--color-line) / <alpha-value>)",
-      },
-      boxShadow: {
-        glow: "0 0 70px rgba(79, 70, 229, 0.17)",
       },
     },
   },

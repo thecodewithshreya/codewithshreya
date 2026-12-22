@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { QuizCard } from "@/components/content-cards";
-import { StaggerReveal } from "@/components/motion/reveal";
 import { getAllQuizzes } from "@/lib/dynamic-content";
 
 export const metadata: Metadata = {
@@ -34,9 +33,9 @@ export default async function QuizzesPage() {
           ))}
         </div>
         <h2 className="sr-only">All quizzes</h2>
-        <StaggerReveal className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {quizzes.map((quiz) => <QuizCard key={quiz.slug ?? quiz.title} quiz={quiz} />)}
-        </StaggerReveal>
+        </div>
       </section>
     </>
   );

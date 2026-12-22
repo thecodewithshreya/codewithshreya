@@ -48,7 +48,6 @@ export default async function TopicPage({ params }: TopicPageProps) {
   return (
     <>
       <section className="premium-hero relative overflow-hidden border-b border-line">
-        <div className="premium-hero-glow absolute inset-0" />
         <div className="container-page relative py-10 sm:py-14">
           <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-sm text-gray-400">
             <Link href="/topics" className="inline-flex items-center gap-1 hover:text-violet-300">

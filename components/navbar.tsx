@@ -53,7 +53,7 @@ function itemActive(pathname: string, item: NavItem) {
 }
 
 const pill = (active: boolean) =>
-  `flex items-center gap-1 whitespace-nowrap rounded-full px-3 py-2 text-sm transition ${
+  `flex items-center gap-1 whitespace-nowrap rounded-md px-3 py-2 text-sm transition-colors ${
     active ? "bg-violet-500/10 text-violet-300" : "text-gray-400 hover:bg-white/[0.04] hover:text-white"
   }`;
 
@@ -90,13 +90,13 @@ export function Navbar() {
   }, [router]);
 
   return (
-    <header className="sticky top-0 z-50 px-3 py-3">
+    <header className="site-navbar sticky top-0 z-50 border-b border-line backdrop-blur-md">
       <nav
         ref={navRef}
-        className="site-navbar container-page flex h-16 items-center justify-between gap-4 rounded-full border border-line/80 shadow-2xl shadow-black/10 backdrop-blur-xl"
+        className="container-page flex h-16 items-center justify-between gap-4"
       >
         <Link href="/" aria-label="CodeWithShreya home" className="flex min-w-fit items-center gap-3">
-          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white shadow-sm ring-1 ring-slate-200">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-md bg-white">
             <Image
               src="/codewithshreya-logo-final.png"
               alt=""
@@ -106,7 +106,7 @@ export function Navbar() {
               className="h-9 w-9 object-contain"
             />
           </span>
-          <span className="hidden text-xl font-bold text-slate-950 dark:text-white sm:inline">Code with Shreya</span>
+          <span className="hidden text-lg font-bold tracking-tight text-slate-950 dark:text-white sm:inline">Code with Shreya</span>
         </Link>
 
         <div className="hidden items-center gap-1 lg:flex">
@@ -134,13 +134,13 @@ export function Navbar() {
                 {openGroup === item.label ? (
                   // pt-2 bridges the gap so the menu stays open while the pointer moves down to it.
                   <div className="absolute left-1/2 top-full w-72 -translate-x-1/2 pt-2">
-                    <ul className="grid gap-1 rounded-2xl border border-line bg-panel p-2 shadow-2xl shadow-black/20">
+                    <ul className="grid gap-1 rounded-lg border border-line bg-panel p-1.5 shadow-lg shadow-black/10">
                       {item.links.map((link) => (
                         <li key={link.href}>
                           <Link
                             href={link.href}
                             aria-current={isActive(pathname, link.href) ? "page" : undefined}
-                            className="block rounded-xl px-3 py-2.5 transition hover:bg-violet-500/10"
+                            className="block rounded-md px-3 py-2.5 transition-colors hover:bg-white/[0.04]"
                           >
                             <span className="block text-sm font-semibold text-white">{link.label}</span>
                             <span className="mt-0.5 block text-xs text-gray-400">{link.description}</span>
@@ -168,7 +168,7 @@ export function Navbar() {
           <Link
             href="/search"
             aria-label="Search"
-            className="hidden items-center gap-2 rounded-full border border-line px-3 py-2 text-sm text-gray-400 transition hover:border-violet-500/60 hover:text-white xl:flex"
+            className="hidden items-center gap-2 rounded-md border border-line px-3 py-2 text-sm text-gray-400 transition hover:border-violet-500/60 hover:text-white xl:flex"
           >
             <Search size={16} aria-hidden />
             <span className="w-24">Search…</span>
@@ -178,7 +178,7 @@ export function Navbar() {
             href="/search"
             aria-label="Search"
             title="Search (Ctrl K)"
-            className={`grid h-9 w-9 place-items-center rounded-full transition xl:hidden ${
+            className={`grid h-9 w-9 place-items-center rounded-md transition xl:hidden ${
               pathname === "/search"
                 ? "bg-violet-500/10 text-violet-300"
                 : "text-gray-400 hover:bg-white/[0.04] hover:text-white"
@@ -200,7 +200,7 @@ export function Navbar() {
       </nav>
 
       {mobileOpen && (
-        <div className="container-page mt-2 grid gap-4 rounded-3xl border border-line bg-panel/95 p-4 shadow-2xl lg:hidden">
+        <div className="container-page grid max-h-[calc(100dvh-4rem)] gap-4 overflow-y-auto border-t border-line py-4 lg:hidden">
           <div className="grid grid-cols-2 gap-2">
             {items.filter((item): item is NavLink => !isGroup(item)).map((link) => (
               <MobileLink key={link.href} link={link} active={isActive(pathname, link.href)} strong />
@@ -208,7 +208,7 @@ export function Navbar() {
           </div>
           {items.filter(isGroup).map((group) => (
             <div key={group.label}>
-              <p className="px-1 text-xs font-bold uppercase tracking-wider text-gray-500">{group.label}</p>
+              <p className="px-1 text-sm font-medium text-gray-500">{group.label}</p>
               <div className="mt-1 grid grid-cols-2 gap-1">
                 {group.links.map((link) => (
                   <MobileLink key={link.href} link={link} active={isActive(pathname, link.href)} />

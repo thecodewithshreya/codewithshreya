@@ -25,20 +25,20 @@ export function quizTone(slug: string | undefined): Tone {
   return toneOf(slug ? subjects.find((subject) => subject.quizSlugs.includes(slug)) : undefined);
 }
 
-// Soft header band on article cards.
-export const cardBand: Record<Tone, string> = {
-  gate: "from-violet-500/30 to-indigo-500/5",
-  jobs: "from-cyan-500/30 to-sky-500/5",
-  both: "from-violet-500/30 via-indigo-500/10 to-cyan-500/15",
-  neutral: "from-slate-500/25 to-slate-500/5",
+// Category label on article cards.
+export const toneText: Record<Tone, string> = {
+  gate: "text-violet-300",
+  jobs: "text-cyan-300",
+  both: "text-violet-300",
+  neutral: "text-gray-400",
 };
 
 // Solid poster behind video thumbnails (also shown while the thumbnail loads).
 export const videoPoster: Record<Tone, string> = {
-  gate: "from-violet-600 to-indigo-950",
-  jobs: "from-cyan-600 to-slate-950",
-  both: "from-violet-600 to-cyan-900",
-  neutral: "from-slate-600 to-slate-950",
+  gate: "from-violet-900 to-slate-950",
+  jobs: "from-cyan-900 to-slate-950",
+  both: "from-indigo-900 to-slate-950",
+  neutral: "from-slate-700 to-slate-950",
 };
 
 // Icon tiles, e.g. on quiz cards.

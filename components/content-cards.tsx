@@ -5,7 +5,7 @@ import { PyqCardActions } from "./pyq-card-actions";
 import { VideoEmbedPreview } from "./video-embed-preview";
 import { TitleText } from "./title-text";
 import { categoryLabel, plainTitle } from "@/lib/title";
-import { articleTone, cardBand, iconTile, levelDots, quizTone, videoPoster, videoTone } from "@/lib/palette";
+import { articleTone, iconTile, levelDots, quizTone, toneText, videoPoster, videoTone } from "@/lib/palette";
 
 type Article = {
   category: string;
@@ -20,28 +20,26 @@ export function ArticleCard({ article }: { article: Article }) {
   const label = categoryLabel(article.category);
 
   return (
-    <article className={`card h-full overflow-hidden ${article.slug ? "card-hover" : ""}`}>
-      <div className={`flex h-20 items-start justify-between gap-2 bg-gradient-to-br ${cardBand[articleTone(article.category)]} p-4`}>
-        <span className="rounded-full border border-white/10 bg-black/20 px-3 py-1 text-xs text-gray-200">
-          {label}
-        </span>
-        {article.slug ? <ArticleReadBadge slug={article.slug} /> : null}
+    <article className={`card relative flex h-full flex-col p-5 ${article.slug ? "card-hover" : ""}`}>
+      <div className="flex items-center gap-2 text-sm text-gray-500">
+        <span className={`font-medium ${toneText[articleTone(article.category)]}`}>{label}</span>
+        <span aria-hidden="true">·</span>
+        <span>{article.date}</span>
+        {article.slug ? <span className="ml-auto"><ArticleReadBadge slug={article.slug} /></span> : null}
       </div>
-      <div className="p-4">
-        <div className="flex items-center gap-2 text-xs text-gray-500">
-          <Clock size={13} /> {article.date}
-        </div>
-        <h3 className="mt-3 text-base font-semibold leading-snug"><TitleText title={article.title} /></h3>
-        <p className="mt-2 text-sm leading-6 text-gray-400">{article.excerpt}</p>
+      <h3 className="mt-3 text-lg font-semibold leading-snug"><TitleText title={article.title} /></h3>
+      <p className="mt-2 line-clamp-3 text-sm leading-6 text-gray-400">{article.excerpt}</p>
+      <div className="mt-auto pt-4">
         {article.slug ? (
           <Link
             href={`/blog/${article.slug}`}
-            className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-violet-400 hover:text-violet-300"
+            // after: stretches the link over the whole card.
+            className="inline-flex items-center gap-1 text-sm font-medium text-violet-400 after:absolute after:inset-0 after:rounded-lg hover:text-violet-300"
           >
             Read article <ArrowRight size={15} />
           </Link>
         ) : (
-          <span className="mt-3 inline-flex text-sm text-gray-500">Coming soon</span>
+          <span className="inline-flex text-sm text-gray-500">Coming soon</span>
         )}
       </div>
     </article>
@@ -150,7 +148,7 @@ export function QuizCard({ quiz }: { quiz: Quiz }) {
       </div>
       <div className="mt-5">
         {playable ? (
-          <span className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-white/[0.07] px-4 py-3 text-sm font-semibold text-white transition group-hover:bg-white/[0.1]">
+          <span className="inline-flex w-full items-center justify-center gap-2 rounded-md border border-line px-4 py-2.5 text-sm font-medium text-white transition-colors group-hover:border-violet-500/60 group-hover:text-violet-300">
             Start quiz <ArrowRight size={15} />
           </span>
         ) : (
@@ -176,7 +174,7 @@ function LevelBadge({ level }: { level: string }) {
   const dots = levelDots(level);
 
   return (
-    <span className="inline-flex items-center gap-2 rounded-md border border-line bg-white/[0.04] px-2.5 py-1 text-xs font-semibold uppercase tracking-wide text-gray-300">
+    <span className="inline-flex items-center gap-2 rounded-md border border-line bg-white/[0.04] px-2.5 py-1 text-xs font-medium text-gray-300">
       <span className="flex gap-0.5" aria-hidden="true">
         {[1, 2, 3].map((dot) => (
           <span
@@ -208,7 +206,7 @@ export function PyqCard({
   downloadUrl?: string;
 }) {
   return (
-    <article className="card h-full overflow-hidden !bg-white/90 shadow-lg shadow-indigo-950/5 dark:!bg-[#0f1422]">
+    <article className="card h-full overflow-hidden ">
       <div className="p-4 pb-0">
         <div className="flex items-start justify-between">
           <span className="grid h-9 w-9 place-items-center rounded-lg bg-violet-100 text-[#5f33d7] dark:bg-violet-500/10 dark:text-violet-300">
