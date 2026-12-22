@@ -28,6 +28,60 @@ export const articles = [
     slug: "time-and-space-complexity",
   },
   {
+    category: "Data Structures",
+    title: "Stacks and queues for GATE: expressions, circular queues and solved questions",
+    excerpt:
+      "Convert and evaluate expressions with a stack, count items in a circular queue, and test which stack outputs are possible, with solved GATE-style questions.",
+    date: "10 min read",
+    color: "from-blue-500/30 to-cyan-500/5",
+    slug: "stacks-and-queues",
+  },
+  {
+    category: "Data Structures",
+    title: "Linked lists for GATE: pointers, reversal, cycles and solved questions",
+    excerpt:
+      "Insert, delete and reverse with pointers, find the middle or a cycle in one pass, and learn which operations really take O(1).",
+    date: "10 min read",
+    color: "from-blue-500/30 to-cyan-500/5",
+    slug: "linked-lists",
+  },
+  {
+    category: "Data Structures",
+    title: "Binary trees for GATE: traversals, node counts and solved questions",
+    excerpt:
+      "Traversals, leaf and height formulas with reasons, rebuilding a tree from two traversals, and counting tree shapes.",
+    date: "10 min read",
+    color: "from-blue-500/30 to-cyan-500/5",
+    slug: "binary-trees",
+  },
+  {
+    category: "Data Structures",
+    title: "Binary search trees and AVL trees for GATE: deletion, rotations and solved questions",
+    excerpt:
+      "BST search paths and deletion, all four AVL rotations on one worked example, and the smallest AVL tree for each height.",
+    date: "11 min read",
+    color: "from-blue-500/30 to-cyan-500/5",
+    slug: "bst-and-avl-trees",
+  },
+  {
+    category: "Data Structures",
+    title: "Heaps for GATE: build-heap, heap sort and solved questions",
+    excerpt:
+      "Build a max-heap step by step, insert and delete, see why build-heap is O(n), and solve common heap counting questions.",
+    date: "10 min read",
+    color: "from-blue-500/30 to-cyan-500/5",
+    slug: "heaps",
+  },
+  {
+    category: "Data Structures",
+    title: "Hashing for GATE: collisions, probing and solved questions",
+    excerpt:
+      "Chaining, linear and quadratic probing and double hashing on one set of keys, with load factor and probability questions solved.",
+    date: "11 min read",
+    color: "from-blue-500/30 to-cyan-500/5",
+    slug: "hashing",
+  },
+  {
     category: "Operating Systems",
     title: "Processes, threads, and concurrency explained",
     excerpt: "Understand how modern operating systems schedule and execute your programs.",

@@ -5,6 +5,18 @@ const articleLoaders = {
     import("@/content/blog/fix-full-c-drive-windows-11.mdx"),
   "time-and-space-complexity": () =>
     import("@/content/blog/time-and-space-complexity.mdx"),
+  "stacks-and-queues": () =>
+    import("@/content/blog/stacks-and-queues.mdx"),
+  "linked-lists": () =>
+    import("@/content/blog/linked-lists.mdx"),
+  "binary-trees": () =>
+    import("@/content/blog/binary-trees.mdx"),
+  "bst-and-avl-trees": () =>
+    import("@/content/blog/bst-and-avl-trees.mdx"),
+  "heaps": () =>
+    import("@/content/blog/heaps.mdx"),
+  "hashing": () =>
+    import("@/content/blog/hashing.mdx"),
   "sql-joins-without-confusion": () =>
     import("@/content/blog/sql-joins-without-confusion.mdx"),
   "dotnet-localization-globalization": () =>

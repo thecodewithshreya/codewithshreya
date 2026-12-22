@@ -1,0 +1,225 @@
+# Linked lists for GATE: pointers, reversal, cycles and solved questions
+
+You have a pointer to the last node of a singly linked list, and you want to delete that node. How long does it take?
+
+Many students answer O(1), because the pointer is right there. The correct answer is **O(n)**. The node before it must become the new last node, and a singly linked list gives you no way to step backwards.
+
+Most linked list questions test this one idea: which node can you reach from where you are? This note builds that habit, then uses it to reverse a list, find its middle and detect a cycle.
+
+## Nodes joined by pointers
+
+An array keeps items side by side in memory. A linked list lets every node live anywhere, and each node stores the address of the next one.
+
+```c
+struct Node {
+    int data;
+    struct Node *next;
+};
+```
+
+The list is known only by its `head` pointer. The last node has `next == NULL`. To reach the fifth node you must walk through the first four, so there is no quick `list[4]`.
+
+## Insert and delete: the order of the lines matters
+
+Insert a new node `x` after node `p`:
+
+```c
+x->next = p->next;   /* 1. x holds on to the rest of the list */
+p->next = x;         /* 2. p now points to x */
+```
+
+Swap these two lines and the rest of the list is lost. `p->next` would already be `x`, so `x->next = p->next` would make `x` point to itself.
+
+Delete the node after `p`:
+
+```c
+struct Node *old = p->next;
+p->next = old->next;
+free(old);
+```
+
+Both operations are O(1), but only because you already have `p`. Finding `p` by its value costs O(n).
+
+## What each kind of list can do in O(1)
+
+A **doubly linked list** adds a `prev` pointer to every node. In a **circular** list, the last node points back to the first.
+
+<table>
+  <thead>
+    <tr>
+      <th>Operation</th>
+      <th>Singly, head only</th>
+      <th>Singly, head and tail</th>
+      <th>Doubly, head and tail</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Insert at the front</td>
+      <td>O(1)</td>
+      <td>O(1)</td>
+      <td>O(1)</td>
+    </tr>
+    <tr>
+      <td>Insert at the end</td>
+      <td>O(n)</td>
+      <td>O(1)</td>
+      <td>O(1)</td>
+    </tr>
+    <tr>
+      <td>Delete the first node</td>
+      <td>O(1)</td>
+      <td>O(1)</td>
+      <td>O(1)</td>
+    </tr>
+    <tr>
+      <td>Delete the last node</td>
+      <td>O(n)</td>
+      <td>O(n)</td>
+      <td>O(1)</td>
+    </tr>
+    <tr>
+      <td>Delete a node you point to</td>
+      <td>O(n)</td>
+      <td>O(n)</td>
+      <td>O(1)</td>
+    </tr>
+  </tbody>
+</table>
+
+Don't memorise the table. For each cell, ask whose pointer must change and whether you can reach that node.
+
+There is a trick for the last row in a singly linked list. Copy the next node's data into the current node, then delete the next node instead. It takes O(1), but it fails for the last node, which has no next node.
+
+**A favourite GATE setup:** build a queue from a circular singly linked list using only one pointer. Which node should it point to?
+
+Point it at the **rear**. The front is then `rear->next`, so enqueue and dequeue are both O(1). If it pointed at the front, finding the rear would take O(n).
+
+<ArticleQuiz
+  question="A singly linked list keeps both head and tail pointers. Which operation still needs O(n) time?"
+  options={["Insert at the front", "Insert at the end", "Delete the first node", "Delete the last node"]}
+  answer="Delete the last node"
+/>
+
+## Reversing a list in place
+
+Take the list `1 → 2 → 3`. To reverse it, turn each arrow around while keeping hold of the part you have not reached yet. Three pointers are enough.
+
+```c
+struct Node *reverse(struct Node *head) {
+    struct Node *prev = NULL, *cur = head;
+    while (cur != NULL) {
+        struct Node *next = cur->next;  /* save the rest */
+        cur->next = prev;               /* turn the arrow */
+        prev = cur;                     /* move both forward */
+        cur = next;
+    }
+    return prev;                        /* the new head */
+}
+```
+
+![Reversing 1, 2, 3: after each step one more arrow points backwards, until 3 is the new head](/blog/dsa/linked-list-reversal.svg)
+
+<table>
+  <thead>
+    <tr>
+      <th>After pass</th>
+      <th>Reversed part (`prev`)</th>
+      <th>Remaining part (`cur`)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>start</td>
+      <td>empty</td>
+      <td>`1 → 2 → 3`</td>
+    </tr>
+    <tr>
+      <td>1</td>
+      <td>`1`</td>
+      <td>`2 → 3`</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>`2 → 1`</td>
+      <td>`3`</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>`3 → 2 → 1`</td>
+      <td>empty</td>
+    </tr>
+  </tbody>
+</table>
+
+This takes O(n) time and O(1) extra space. Return `prev`, not `head`: at the end, `head` still points to node 1, which is now the last node.
+
+A recursive version is also O(n) time, but it uses O(n) stack space.
+
+## Slow and fast pointers
+
+Move `slow` one step and `fast` two steps at a time.
+
+**Finding the middle.** When `fast` reaches the end, `slow` has covered half the distance. One pass is enough, and you don't need the length.
+
+**Detecting a cycle.** If the list has a cycle, `fast` enters it and can never leave. Once `slow` is inside too, the gap between them shrinks by 1 on every move, so they must meet. If `fast` reaches `NULL`, there is no cycle.
+
+```c
+int hasCycle(struct Node *head) {
+    struct Node *slow = head, *fast = head;
+    while (fast != NULL && fast->next != NULL) {
+        slow = slow->next;
+        fast = fast->next->next;
+        if (slow == fast) return 1;
+    }
+    return 0;
+}
+```
+
+The loop condition checks `fast` before `fast->next`. In the other order, the code would read through a null pointer whenever `fast` is `NULL`.
+
+## Solved questions
+
+**Question 1.** Two sorted lists have `m` and `n` nodes. How many comparisons does merging need in the worst case?
+
+Each comparison places one node in the result. The last remaining node needs no comparison. The worst case is therefore **m + n - 1**. The best case is `min(m, n)`, when one whole list comes before the other.
+
+**Question 2.** What does this function print for the list `1 → 2 → 3 → 4 → 5`?
+
+```c
+void show(struct Node *p) {
+    if (p == NULL) return;
+    printf("%d ", p->data);
+    if (p->next != NULL) show(p->next->next);
+    printf("%d ", p->data);
+}
+```
+
+The calls visit nodes 1, 3 and 5, printing on the way in. They print again on the way out, in reverse order. The output is **1 3 5 5 3 1**.
+
+**Question 3.** Can binary search run in O(log n) on a sorted linked list?
+
+No. Binary search needs to jump to the middle, and reaching the middle of a linked list takes O(n) steps. The whole search takes O(n) time, even though it makes only O(log n) comparisons.
+
+## Mistakes that cost marks
+
+- **Changing `p->next` before saving it.** The rest of the list is lost.
+- **Assuming a tail pointer makes everything O(1).** It does not help you delete the last node of a singly linked list.
+- **Forgetting special cases.** Test every pointer question on an empty list and on a single node.
+- **Counting only comparisons.** On a list, walking between nodes is work too.
+
+<ArticleQuiz
+  question="In the reverse() function, what goes wrong if you return head instead of prev?"
+  options={["Nothing, both point to the same node", "The caller gets a list with only the old first node", "The function loops forever", "The caller gets NULL"]}
+  answer="The caller gets a list with only the old first node"
+/>
+
+## Quick revision
+
+- Insert after `p`: set the new node's `next` first, then `p->next`.
+- Deleting the last node: O(n) singly, O(1) doubly with a tail pointer.
+- Reversal: three pointers, O(n) time, O(1) space.
+- Slow and fast pointers find the middle or a cycle in one pass.
+- Queue with one pointer: use a circular list and point to the rear.
+
+Next, try the [linked list previous year questions](/pyq/practice/data-structures/linked-lists). For each code question, draw three nodes and move the pointers by hand.

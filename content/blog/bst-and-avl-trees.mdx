@@ -1,0 +1,171 @@
+# Binary search trees and AVL trees for GATE: deletion, rotations and solved questions
+
+Insert the keys 10, 20, 30, 40, 50 into an empty binary search tree, in that order. Now search for 50.
+
+You visit all five nodes. Every key was larger than the one before, so each went to the right, and the "tree" became a linked list. A structure built for O(log n) search is giving you O(n).
+
+AVL trees fix this by repairing their shape after every insertion. This note starts with the plain binary search tree, then inserts these same keys into an AVL tree and shows each rotation.
+
+## The one rule of a binary search tree
+
+For every node, all keys in its left subtree are smaller and all keys in its right subtree are larger. (Assume the keys are different.)
+
+The rule covers the whole subtree, not just the two children. In a tree with root 50, a key of 60 cannot appear anywhere on the left, even if it looks fine next to its own parent.
+
+One result follows directly: **the inorder traversal of a BST is always sorted.** So if a question gives you only the preorder of a BST, you already have the inorder too. Sort the keys. That is why the preorder alone fixes a BST.
+
+## Search and insert
+
+```c
+struct Node *search(struct Node *t, int key) {
+    while (t != NULL && t->data != key)
+        t = (key < t->data) ? t->left : t->right;
+    return t;
+}
+```
+
+Each comparison moves one level down, so search costs O(h), where `h` is the height. Insertion follows the same path and adds the new key as a leaf.
+
+The height decides everything:
+
+- Best case, a balanced tree: O(log n)
+- Worst case, keys inserted in sorted order: O(n)
+
+**A common question: is this search path possible?** Suppose you search for 45. Can you visit 50, 30, 55, 45?
+
+No. You went left at 50, so every later key must be smaller than 50. Seeing 55 breaks that. Keep a lower and an upper limit as you read the sequence, and check that each new key lies between them. The path 50, 30, 40, 45 is valid.
+
+<ArticleQuiz
+  question="You search for 60 in a BST. Which sequence of visited keys is impossible?"
+  options={["80, 40, 70, 60", "30, 90, 50, 60", "80, 40, 30, 60", "20, 100, 55, 60"]}
+  answer="80, 40, 30, 60"
+/>
+
+## Deleting a node: three cases
+
+Take the tree built by inserting 50, 30, 70, 20, 40, 60, 80.
+
+1. **Leaf.** Remove it. Deleting 20 changes nothing else.
+2. **One child.** Connect the child to the deleted node's parent.
+3. **Two children.** Replace the key with its **inorder successor**, the smallest key in the right subtree. Then delete that successor from its old place.
+
+Deleting 50 is the third case. The smallest key on the right is 60, so 60 becomes the root and the old leaf 60 is removed.
+
+The successor never has a left child. If it had one, that child would be smaller and would be the successor instead. So the second deletion is always case 1 or case 2. The inorder predecessor, the largest key on the left, works equally well, so check which one a question asks for.
+
+## How many BSTs can n keys make?
+
+With `n` different keys, each tree shape can be filled in only one way, because the inorder must be sorted. The number of BSTs is therefore the number of shapes, the Catalan number:
+
+```text
+C(2n, n) / (n + 1)
+
+n = 3  →  5
+n = 4  →  14
+```
+
+Compare this with labelled binary trees, where you also multiply by `n!`. The BST rule removes that freedom.
+
+## AVL trees: keep the height under control
+
+An AVL tree is a BST in which every node has a balance factor of -1, 0 or 1:
+
+```text
+balance factor = height(left subtree) - height(right subtree)
+```
+
+An empty subtree has height -1 when you count edges. After an insertion, walk back up from the new leaf. At the **first** node whose balance factor becomes 2 or -2, look at the two steps you took from it towards the new key:
+
+<table>
+  <thead>
+    <tr>
+      <th>Path from the unbalanced node</th>
+      <th>Case</th>
+      <th>Fix</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>left, left</td>
+      <td>LL</td>
+      <td>one right rotation</td>
+    </tr>
+    <tr>
+      <td>right, right</td>
+      <td>RR</td>
+      <td>one left rotation</td>
+    </tr>
+    <tr>
+      <td>left, right</td>
+      <td>LR</td>
+      <td>rotate left at the child, then right at the node</td>
+    </tr>
+    <tr>
+      <td>right, left</td>
+      <td>RL</td>
+      <td>rotate right at the child, then left at the node</td>
+    </tr>
+  </tbody>
+</table>
+
+A shortcut helps when you work by hand. In all four cases, take the three nodes on that path. The **middle key** becomes the new top, the smallest goes left and the largest goes right. Then hang the leftover subtrees where the BST rule puts them.
+
+## Worked example: insert 10, 20, 30, 40, 50, 25
+
+**Insert 10, 20, 30.** Node 10 now has balance factor -2, and the path is right, right. The middle key 20 becomes the root, with 10 and 30 below it.
+
+**Insert 40.** It goes to the right of 30. Every balance factor is still allowed.
+
+**Insert 50.** Node 30 becomes unbalanced with path right, right. The middle key 40 moves up, with 30 and 50 below it. The root is still 20.
+
+**Insert 25.** It goes right at 20, left at 40 and left at 30. Node 20 now has a left height of 0 and a right height of 2, so its balance factor is -2. The first two steps from 20 were right and left, so this is the **RL** case. The three nodes are 20, 40 and 30, and the middle key **30** becomes the root.
+
+![Inserting 25 makes node 20 unbalanced. After an RL rotation, 30 is the root with 20 and 40 below it](/blog/dsa/avl-rl-rotation.svg)
+
+25 was the left child of 30. It is larger than 20 and smaller than 30, so it becomes the right child of 20.
+
+The final preorder is **30 20 10 25 40 50**. A question may ask for exactly this, so practise until you can produce it without the picture.
+
+## Smallest number of nodes for a height
+
+How few nodes can an AVL tree of height `h` have? Give one subtree height `h - 1` and the other the smallest height allowed, `h - 2`:
+
+```text
+N(h) = N(h - 1) + N(h - 2) + 1
+N(0) = 1,  N(1) = 2
+
+h     0   1   2   3   4    5    6
+N(h)  1   2   4   7   12   20   33
+```
+
+This table answers two kinds of question:
+
+- **Fewest nodes for height 5?** 20.
+- **Greatest height with 15 nodes?** Height 4 needs 12 nodes and height 5 needs 20, so the answer is 4.
+
+`N(h)` grows like the Fibonacci numbers, so the height is always O(log n). Search, insert and delete are all O(log n) in the worst case.
+
+One difference is worth remembering. After an **insertion**, one single or double rotation repairs the whole tree. After a **deletion**, the problem can move upwards, so you may need O(log n) rotations.
+
+## Mistakes that cost marks
+
+- **Checking only the children.** The BST rule applies to whole subtrees.
+- **Fixing the wrong node.** Rotate at the lowest unbalanced node, not at the root by habit.
+- **Choosing the case from the wrong steps.** Start at the unbalanced node, not at the root.
+- **Mixing height definitions.** If height is counted in nodes, the row of `h` values above shifts by one.
+
+<ArticleQuiz
+  question="What is the greatest possible height, counted in edges, of an AVL tree with 7 nodes?"
+  options={["2", "3", "4", "6"]}
+  answer="3"
+/>
+
+## Quick revision
+
+- Inorder of a BST is sorted, so the preorder alone fixes the tree.
+- Search, insert and delete cost O(h): O(log n) if balanced, O(n) at worst.
+- Two-child deletion: replace with the inorder successor or predecessor.
+- AVL: balance factor -1, 0 or 1. The middle key of the three goes on top.
+- Fewest AVL nodes: 1, 2, 4, 7, 12, 20 for heights 0 to 5.
+
+Now try the [BST and AVL previous year questions](/pyq/practice/data-structures/binary-search-trees). As a warm-up, insert the keys 30, 10, 20 into an AVL tree and name the case.

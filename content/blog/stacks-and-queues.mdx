@@ -1,0 +1,242 @@
+# Stacks and queues for GATE: expressions, circular queues and solved questions
+
+A compiler reads `A + B * C - D` from left to right, but it must multiply before it adds. When it reaches `+`, it cannot act yet, because a stronger operator may follow. Where does it keep the `+` while it waits?
+
+On a stack. The most recent waiting operator is always the first one to be used. A printer has the opposite need: the job that arrived first should print first. That is a queue.
+
+After this note you will be able to convert and evaluate expressions by hand, count the items in a circular queue, and spot impossible stack outputs. GATE asks about all three.
+
+## Two rules for taking items out
+
+A **stack** is last in, first out (LIFO). You push and pop at one end, called the top.
+
+A **queue** is first in, first out (FIFO). You enqueue at the rear and dequeue at the front.
+
+![A stack with push and pop at the top, and a queue with enqueue at the rear and dequeue at the front](/blog/dsa/stack-and-queue.svg)
+
+Every basic operation on either one takes O(1) time. They are restricted on purpose: you give up access to the middle and get a guaranteed order.
+
+## A stack in an array
+
+```c
+#define MAX 100
+
+int stack[MAX];
+int top = -1;              /* -1 means the stack is empty */
+
+int push(int x) {
+    if (top == MAX - 1) return 0;   /* overflow */
+    stack[++top] = x;
+    return 1;
+}
+
+int pop(int *x) {
+    if (top == -1) return 0;        /* underflow */
+    *x = stack[top--];
+    return 1;
+}
+```
+
+`top` is the index of the last pushed item. Push moves it first and then writes. Pop reads first and then moves it. Read the starting value of `top` carefully in exam code: if a question starts with `top = 0`, that order is reversed.
+
+## Infix to postfix with an operator stack
+
+Postfix writes the operator after its operands, so `A + B` becomes `A B +`. It needs no brackets and no precedence rules, which makes it easy for a machine to evaluate.
+
+The rules are:
+
+1. Send operands straight to the output.
+2. Before pushing an operator, pop every operator on the stack that has higher precedence. Also pop equal precedence if the operator is left-associative.
+3. Push `(`. When `)` arrives, pop until the matching `(`.
+4. At the end, pop everything left.
+
+Here is `A + B * C - D`:
+
+<table>
+  <thead>
+    <tr>
+      <th>Read</th>
+      <th>Stack after the step</th>
+      <th>Output so far</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>`A`</td>
+      <td>empty</td>
+      <td>`A`</td>
+    </tr>
+    <tr>
+      <td>`+`</td>
+      <td>`+`</td>
+      <td>`A`</td>
+    </tr>
+    <tr>
+      <td>`B`</td>
+      <td>`+`</td>
+      <td>`A B`</td>
+    </tr>
+    <tr>
+      <td>`*`</td>
+      <td>`+ *`</td>
+      <td>`A B`</td>
+    </tr>
+    <tr>
+      <td>`C`</td>
+      <td>`+ *`</td>
+      <td>`A B C`</td>
+    </tr>
+    <tr>
+      <td>`-`</td>
+      <td>`-`</td>
+      <td>`A B C * +`</td>
+    </tr>
+    <tr>
+      <td>`D`</td>
+      <td>`-`</td>
+      <td>`A B C * + D`</td>
+    </tr>
+    <tr>
+      <td>end</td>
+      <td>empty</td>
+      <td>`A B C * + D -`</td>
+    </tr>
+  </tbody>
+</table>
+
+The `-` step does the most work. `*` is stronger, so it leaves. `+` is equal and left-associative, so it leaves too.
+
+Exponentiation is usually right-associative, so an equal `^` stays on the stack. That is why `A ^ B ^ C` becomes `A B C ^ ^`, not `A B ^ C ^`.
+
+## Evaluating a postfix expression
+
+Push each number. When an operator arrives, pop two values, apply it, and push the result. **The first value popped is the right operand.**
+
+Evaluate `8 2 3 * + 4 -`:
+
+<table>
+  <thead>
+    <tr>
+      <th>Read</th>
+      <th>Action</th>
+      <th>Stack (top on the right)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>`8 2 3`</td>
+      <td>push all three</td>
+      <td>`8 2 3`</td>
+    </tr>
+    <tr>
+      <td>`*`</td>
+      <td>2 × 3 = 6</td>
+      <td>`8 6`</td>
+    </tr>
+    <tr>
+      <td>`+`</td>
+      <td>8 + 6 = 14</td>
+      <td>`14`</td>
+    </tr>
+    <tr>
+      <td>`4`</td>
+      <td>push</td>
+      <td>`14 4`</td>
+    </tr>
+    <tr>
+      <td>`-`</td>
+      <td>14 - 4 = 10</td>
+      <td>`10`</td>
+    </tr>
+  </tbody>
+</table>
+
+The answer is **10**. With `-` and `/`, swapping the two operands gives a wrong answer that often appears among the options.
+
+<ArticleQuiz
+  question="What is the postfix form of (A + B) * C - D?"
+  options={["A B C * + D -", "A B + C * D -", "A B + C D - *", "A B C D - * +"]}
+  answer="A B + C * D -"
+/>
+
+## Which outputs can a stack produce?
+
+Push 1, 2, 3 in that order and pop whenever you like. Which output orders are possible?
+
+Three items have 3! = 6 orders, but only 5 work. The impossible one is **3, 1, 2**. If 3 comes out first, then 1 and 2 are both still inside with 2 on top, so 2 must come out before 1.
+
+This gives a general test. An output is impossible when some item is followed later by two smaller items in increasing order.
+
+The number of possible outputs for `n` items is the Catalan number:
+
+```text
+C(2n, n) / (n + 1)
+
+n = 1, 2, 3, 4, 5   →   1, 2, 5, 14, 42
+```
+
+## The circular queue
+
+A plain array queue wastes space, because dequeuing leaves unused cells at the start. A circular queue wraps the indexes around with `% n`.
+
+Use this convention: `front` is the index of the first item, and `rear` is the index of the next free cell.
+
+```c
+#define N 8
+int q[N], front = 0, rear = 0;
+
+int enqueue(int x) {
+    if ((rear + 1) % N == front) return 0;   /* full */
+    q[rear] = x;
+    rear = (rear + 1) % N;
+    return 1;
+}
+
+int dequeue(int *x) {
+    if (front == rear) return 0;             /* empty */
+    *x = q[front];
+    front = (front + 1) % N;
+    return 1;
+}
+```
+
+Why keep one cell empty? If all 8 cells could be filled, `front == rear` would mean both "full" and "empty". Leaving one cell free separates the two cases, so this queue holds at most **n - 1** items. A separate counter lets you use all `n` cells.
+
+**Solved example.** An array of size 8 has `front = 6` and `rear = 2`. How many items are in the queue?
+
+```text
+count = (rear - front + n) % n
+      = (2 - 6 + 8) % 8
+      = 4
+```
+
+The items sit in cells 6, 7, 0 and 1. Some questions let `rear` point at the last item instead. The count is then `(rear - front + n) % n + 1`, so check the convention before using a formula.
+
+## A queue from two stacks
+
+Push every new item onto stack `In`. To dequeue, pop from stack `Out`. If `Out` is empty, first move everything from `In` to `Out`, which reverses the order and puts the oldest item on top.
+
+One dequeue can cost O(n). But each item is pushed twice and popped twice in its whole life, so `n` operations cost O(n) in total. The **amortised** cost is O(1) per operation, while the worst case for a single dequeue stays O(n).
+
+## Mistakes that cost marks
+
+- **Swapping operands in postfix.** The first pop is the right operand.
+- **Popping an equal `^`.** Right-associative operators stay on the stack.
+- **Using one circular queue formula everywhere.** It depends on what `rear` points at.
+- **Forgetting that recursion uses a stack.** A call that goes `n` levels deep needs O(n) space.
+
+<ArticleQuiz
+  question="A circular queue uses an array of size 10 and keeps one cell empty. front = 7 is the first item and rear = 3 is the next free cell. How many items does it hold?"
+  options={["4", "5", "6", "7"]}
+  answer="6"
+/>
+
+## Quick revision
+
+- Stack: LIFO. Queue: FIFO. All basic operations are O(1).
+- Pop higher precedence always, and equal precedence only when left-associative.
+- Valid stack outputs for `n` items: the Catalan number.
+- A circular queue with one empty cell holds `n - 1` items.
+- A queue from two stacks has O(1) amortised cost and an O(n) worst case.
+
+Now try the [stacks and queues previous year questions](/pyq/practice/data-structures/stacks-and-queues). Do the first one on paper, drawing the stack after every step.

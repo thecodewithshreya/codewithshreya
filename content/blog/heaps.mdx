@@ -1,0 +1,177 @@
+# Heaps for GATE: build-heap, heap sort and solved questions
+
+A hospital has 500 patients waiting, and the most serious one must be treated next. New patients keep arriving. You could keep the list sorted, but then every arrival may shift hundreds of entries.
+
+You don't need the full order. You only need the maximum, quickly, again and again. A **heap** keeps just enough order for that: reading the maximum takes O(1), while adding or removing an item takes O(log n).
+
+This note builds one max-heap from an array, then inserts into it and deletes from it. The same array runs through every step.
+
+## Two rules make a heap
+
+A **max-heap** is a binary tree with two rules:
+
+1. **Shape:** it is a complete binary tree. Every level is full except possibly the last, which fills from the left.
+2. **Order:** every parent is greater than or equal to its children.
+
+A **min-heap** reverses the second rule.
+
+There is no rule between left and right children, or between cousins. A heap is therefore not a search tree, and finding an arbitrary key takes O(n).
+
+## A tree stored in an array
+
+The shape has no gaps, so the tree fits in an array without any pointers. With positions starting at 1:
+
+```text
+left child of i   =  2i
+right child of i  =  2i + 1
+parent of i       =  floor(i / 2)
+```
+
+With positions starting at 0, they become `2i + 1`, `2i + 2` and `floor((i - 1) / 2)`. Check the starting index before you use either set.
+
+![The max-heap 10, 5, 8, 4, 1, 3 drawn as a tree and as an array](/blog/dsa/max-heap-array.svg)
+
+Two useful results, using positions from 1:
+
+- The leaves are at positions `floor(n/2) + 1` to `n`.
+- The height is `floor(log2 n)`.
+
+## Building a heap from an array
+
+Start with `[4, 10, 3, 5, 1, 8]`. The leaves are already tiny heaps, so begin at the last parent, position 6 / 2 = 3, and move back to position 1. At each position, **sift down**: swap with the larger child until the order rule holds.
+
+<table>
+  <thead>
+    <tr>
+      <th>Position</th>
+      <th>What happens</th>
+      <th>Array after</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>3</td>
+      <td>3 is smaller than its child 8, so swap</td>
+      <td>`4 10 8 5 1 3`</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>10 is larger than 5 and 1, no change</td>
+      <td>`4 10 8 5 1 3`</td>
+    </tr>
+    <tr>
+      <td>1</td>
+      <td>4 swaps with 10, then with 5</td>
+      <td>`10 5 8 4 1 3`</td>
+    </tr>
+  </tbody>
+</table>
+
+The heap is **10 5 8 4 1 3**, the one in the picture.
+
+**Why does this take O(n), not O(n log n)?** Most nodes are near the bottom and have almost no distance to fall. Half the nodes are leaves and do no work. About a quarter can move one level, an eighth can move two levels, and so on:
+
+```text
+n/4 × 1  +  n/8 × 2  +  n/16 × 3  +  ...  ≤  n
+```
+
+Inserting the `n` items one at a time is different. Each new item can climb the full height, and most items are added near the bottom, so the worst case is O(n log n).
+
+The two methods can also produce **different heaps** from the same input. When a question asks for the resulting array, check which method it names.
+
+## Insert: add at the end, then climb
+
+Insert 9 into `10 5 8 4 1 3`.
+
+1. Put 9 in the next free place, position 7. Its parent is position 3, which holds 8.
+2. 9 is larger than 8, so swap. Its new parent is 10, so stop.
+
+The result is `10 5 9 4 1 3 8`. An insertion climbs at most the height of the tree: **O(log n)**.
+
+## Delete the maximum: last item to the top, then sink
+
+Delete the maximum from `10 5 9 4 1 3 8`.
+
+1. Remove 10 and move the last item, 8, to the root: `8 5 9 4 1 3`.
+2. Swap 8 with its larger child, 9: `9 5 8 4 1 3`.
+3. The only child of 8 is now 3, so stop.
+
+Always swap with the **larger** child in a max-heap. If you swapped with 5 instead, then 5 would sit above 9 and break the order rule. This is also **O(log n)**.
+
+<ArticleQuiz
+  question="Delete the maximum from the max-heap 20 15 18 8 10 5 17. What is the resulting array?"
+  options={["18 15 17 8 10 5", "18 17 15 8 10 5", "17 15 18 8 10 5", "18 15 5 8 10 17"]}
+  answer="18 15 17 8 10 5"
+/>
+
+## Heap sort
+
+Build a max-heap, then repeat: swap the root with the last item, shrink the heap by one, and sift the new root down. The array ends up in increasing order.
+
+<table>
+  <thead>
+    <tr>
+      <th>Property</th>
+      <th>Heap sort</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Time, worst case</td>
+      <td>O(n log n)</td>
+    </tr>
+    <tr>
+      <td>Extra space</td>
+      <td>O(1)</td>
+    </tr>
+    <tr>
+      <td>Stable</td>
+      <td>No</td>
+    </tr>
+  </tbody>
+</table>
+
+It has a better worst case than quicksort and uses less space than merge sort. In practice quicksort is often faster, because a heap jumps around the array and uses the CPU cache poorly.
+
+## Solved questions
+
+**Question 1.** Where can the smallest key of a max-heap be, if all keys are different?
+
+It must be a leaf, because any node with a child is larger than that child. There are `ceil(n/2)` leaves and no order among them, so finding the minimum takes **O(n)** time. More exactly, it takes `ceil(n/2) - 1` comparisons.
+
+**Question 2.** How many different max-heaps can be made from 7 different keys?
+
+The largest key must be the root. The shape gives each side 3 of the remaining 6 keys. Choose which 3 go left, then arrange each side. A heap of 3 keys can be arranged in 2 ways.
+
+```text
+C(6, 3) × 2 × 2 = 20 × 4 = 80
+```
+
+The answer is **80**.
+
+**Question 3.** In a min-heap of different keys, how deep can the third smallest key be?
+
+Every ancestor of a key is smaller than it. The third smallest has only two smaller keys, so it has at most two ancestors. Its depth is at most **2**. In general, the k-th smallest key has depth at most `k - 1`.
+
+## Mistakes that cost marks
+
+- **Treating a heap as sorted.** `10 5 8 4 1 3` is a valid heap and is not in decreasing order.
+- **Swapping with the smaller child** when sifting down in a max-heap.
+- **Saying build-heap takes O(n log n).** That is a correct upper bound but not the tight one. The tight bound is O(n).
+- **Using index formulas for the wrong starting position.**
+
+<ArticleQuiz
+  question="A max-heap with 1000 different keys is stored in positions 1 to 1000. At which position can the smallest key NOT be?"
+  options={["500", "501", "750", "1000"]}
+  answer="500"
+/>
+
+## Quick revision
+
+- A heap is a complete tree in which each parent beats its children. Siblings have no order.
+- Find max O(1), insert and delete-max O(log n), search O(n).
+- Build-heap from the bottom up: O(n). By repeated insertion: O(n log n) worst case.
+- Heap sort: O(n log n), in place, not stable.
+- In a max-heap, the minimum is always a leaf.
+
+Now solve the [heap previous year questions](/pyq/practice/data-structures/heaps). For a short challenge, build a max-heap from `[1, 2, 3, 4, 5]` with both methods and compare the arrays.

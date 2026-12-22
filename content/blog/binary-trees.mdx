@@ -1,0 +1,206 @@
+# Binary trees for GATE: traversals, node counts and solved questions
+
+A binary tree has 20 leaves. How many of its nodes have two children?
+
+It looks as if you need the shape of the tree. You don't. The answer is **19** for every binary tree with 20 leaves, whether it is wide, deep or lopsided.
+
+Tree questions reward a few facts like this one. This note covers the facts, shows why each is true, and then rebuilds a tree from its traversals step by step.
+
+## The words used in tree questions
+
+A **binary tree** is either empty, or a root node with a left subtree and a right subtree. The left and right sides are different: a node with only a left child is not the same tree as a node with only a right child.
+
+- **Leaf:** a node with no children.
+- **Internal node:** a node with at least one child.
+- **Depth of a node:** the number of edges from the root down to it.
+- **Height of a tree:** the number of edges on the longest path from the root to a leaf.
+
+With this definition, a single node has height 0. Some books count nodes instead of edges, which gives 1. Check which one a question uses, because every height formula shifts by one.
+
+Here is the tree used in the rest of this note:
+
+![A binary tree with root A, children B and C, B having children D and E, and C having a right child F](/blog/dsa/binary-tree.svg)
+
+## Four ways to visit every node
+
+<table>
+  <thead>
+    <tr>
+      <th>Traversal</th>
+      <th>Order</th>
+      <th>Our tree</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Preorder</td>
+      <td>root, left, right</td>
+      <td>`A B D E C F`</td>
+    </tr>
+    <tr>
+      <td>Inorder</td>
+      <td>left, root, right</td>
+      <td>`D B E A C F`</td>
+    </tr>
+    <tr>
+      <td>Postorder</td>
+      <td>left, right, root</td>
+      <td>`D E B F C A`</td>
+    </tr>
+    <tr>
+      <td>Level order</td>
+      <td>top to bottom, left to right</td>
+      <td>`A B C D E F`</td>
+    </tr>
+  </tbody>
+</table>
+
+The names tell you when the root is visited: *pre* is before the subtrees, *in* is between them, *post* is after them.
+
+```c
+void inorder(struct Node *t) {
+    if (t == NULL) return;
+    inorder(t->left);
+    printf("%c ", t->data);
+    inorder(t->right);
+}
+```
+
+Every traversal takes O(n) time. The recursive ones use stack space equal to the height: O(log n) for a balanced tree and O(n) for a chain. Level order uses a queue instead.
+
+## Counting facts worth knowing
+
+For a tree of height `h`, counted in edges:
+
+<table>
+  <thead>
+    <tr>
+      <th>Fact</th>
+      <th>Value</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Most nodes on level `i` (root is level 0)</td>
+      <td>`2^i`</td>
+    </tr>
+    <tr>
+      <td>Most nodes in the tree</td>
+      <td>`2^(h+1) - 1`</td>
+    </tr>
+    <tr>
+      <td>Fewest nodes in the tree</td>
+      <td>`h + 1`</td>
+    </tr>
+    <tr>
+      <td>Smallest height for `n` nodes</td>
+      <td>`floor(log2 n)`</td>
+    </tr>
+  </tbody>
+</table>
+
+**Leaves and two-child nodes.** In every non-empty binary tree:
+
+```text
+leaves = (nodes with two children) + 1
+```
+
+Here is why. Call the number of nodes with 0, 1 and 2 children `L`, `S` and `T`. Every node except the root hangs from exactly one parent edge, so the number of edges is `L + S + T - 1`. Counted from the parents' side, it is `S + 2T`. Set them equal, and `S` cancels to leave `L = T + 1`.
+
+Nodes with one child never matter. That is why the opening question needed no shape.
+
+**The k-ary version.** If every internal node has exactly `k` children and there are `i` internal nodes, then:
+
+```text
+leaves = i(k - 1) + 1
+```
+
+A tree with 10 internal nodes and `k = 3` has 10 × 2 + 1 = **21** leaves.
+
+<ArticleQuiz
+  question="A binary tree has 50 nodes, and 20 of them are leaves. How many nodes have exactly one child?"
+  options={["9", "10", "11", "30"]}
+  answer="11"
+/>
+
+## Rebuilding a tree from two traversals
+
+You are given:
+
+```text
+Preorder:  A B D E C F
+Inorder:   D B E A C F
+```
+
+**Step 1.** Preorder starts with the root, so the root is `A`.
+
+**Step 2.** Find `A` in the inorder list. Everything to its left is the left subtree, and everything to its right is the right subtree.
+
+```text
+Inorder:   [D B E]  A  [C F]
+```
+
+**Step 3.** The left subtree has 3 nodes, so the next 3 preorder letters belong to it: `B D E`. Its root is `B`, with `D` on the left and `E` on the right.
+
+**Step 4.** The right subtree has preorder `C F` and inorder `C F`. Its root is `C`. In the inorder list `F` comes after `C`, so `F` is the right child.
+
+The tree is the one in the picture, and its postorder is **D E B F C A**.
+
+**Which pairs are enough?** Inorder with preorder, or inorder with postorder, gives exactly one tree when all labels are different. Preorder with postorder does not. For example, preorder `A B` and postorder `B A` fit both a left child `B` and a right child `B`. That pair becomes enough only when every internal node is known to have two children.
+
+## How many different trees are there?
+
+The number of shapes with `n` unlabelled nodes is the Catalan number again:
+
+```text
+C(2n, n) / (n + 1)
+
+n = 3  →  5 shapes
+n = 4  →  14 shapes
+```
+
+If the nodes also carry `n` different labels in any arrangement, multiply by `n!`. For `n = 3` that is 5 × 6 = **30** labelled binary trees.
+
+Read the question closely here. "Structurally different" or "unlabelled" means the Catalan number. "Labelled" means you multiply.
+
+## Reading a recursive tree function
+
+GATE often gives a short function and asks what it computes.
+
+```c
+int f(struct Node *t) {
+    if (t == NULL) return 0;
+    if (t->left == NULL && t->right == NULL) return 1;
+    return f(t->left) + f(t->right);
+}
+```
+
+Read it in three parts: the empty tree gives 0, a leaf gives 1, and any other node adds up its two sides. It counts **leaves**, so it returns 3 for our tree (`D`, `E` and `F`).
+
+Small changes give different functions:
+
+- `return 1 + f(left) + f(right)`, without the leaf line, counts all nodes.
+- `return 1 + max(f(left), f(right))`, without the leaf line, gives the height counted in nodes.
+
+## Mistakes that cost marks
+
+- **Mixing the two height definitions.** Test a formula on a single node first.
+- **Confusing full and complete.** In a *full* tree every node has 0 or 2 children. In a *complete* tree every level is filled except possibly the last, which fills from the left.
+- **Assuming any two traversals rebuild a tree.** You need inorder, unless the tree is full.
+- **Ignoring left and right.** Swapping them gives a different binary tree.
+
+<ArticleQuiz
+  question="The postorder of a binary tree is D E B F C A and the inorder is D B E A C F. Which node is the root of the right subtree?"
+  options={["B", "C", "E", "F"]}
+  answer="C"
+/>
+
+## Quick revision
+
+- Leaves = two-child nodes + 1, whatever the shape.
+- Height `h` in edges allows between `h + 1` and `2^(h+1) - 1` nodes.
+- Inorder plus preorder or postorder gives one tree. Preorder plus postorder does not.
+- Tree shapes with `n` nodes: Catalan. Labelled: multiply by `n!`.
+- Recursive traversals use stack space equal to the height.
+
+Now solve the [binary tree previous year questions](/pyq/practice/data-structures/trees). When a formula feels uncertain, test it on a tree with 1 node and then 3 nodes.

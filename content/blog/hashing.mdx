@@ -1,0 +1,237 @@
+# Hashing for GATE: collisions, probing and solved questions
+
+You store the keys 43, 23, 62, 13, 72 and 33 in a table of 10 slots, using the last digit as the slot number. The key 33 should be in slot 3. You end up finding it in slot 7.
+
+Nothing went wrong. Four keys wanted slot 3 or were pushed into the slots after it, so 33 had to walk. Hashing questions are mostly about that walk: where a key lands, how many slots you check, and what happens when the table fills up.
+
+This note uses these six keys throughout.
+
+## From a key to a slot
+
+A **hash function** turns a key into a slot number. The most common one in exam questions is division:
+
+```text
+h(k) = k mod m          (m = number of slots)
+```
+
+With `m = 10`, the key 43 goes to slot 3. A **collision** happens when two keys get the same slot, as 43 and 23 do here.
+
+You cannot avoid collisions by choosing a clever function. There are far more possible keys than slots, so some keys must share. What matters is how you handle it.
+
+The **load factor** measures how full the table is:
+
+```text
+α = n / m      (n keys in m slots)
+```
+
+Our example has α = 6 / 10 = 0.6.
+
+## Method 1: chaining
+
+Each slot holds a linked list of all the keys that hash to it.
+
+<table>
+  <thead>
+    <tr>
+      <th>Slot</th>
+      <th>Chain</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>2</td>
+      <td>`62 → 72`</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>`43 → 23 → 13 → 33`</td>
+    </tr>
+    <tr>
+      <td>others</td>
+      <td>empty</td>
+    </tr>
+  </tbody>
+</table>
+
+A search walks one chain. If the hash function spreads the keys evenly, the average chain length is α, so an average search costs **O(1 + α)**. In the worst case every key is in one chain and a search costs O(n).
+
+With chaining α can be greater than 1, because a chain can always grow.
+
+## Method 2: open addressing
+
+Here every key lives in the table itself, so α can never be more than 1. When a slot is taken, you **probe**: you check other slots in a fixed order until you find a free one.
+
+**Linear probing** checks the next slot, then the next, wrapping around at the end:
+
+```text
+slot for probe i = (h(k) + i) mod m,   i = 0, 1, 2, ...
+```
+
+Insert our six keys in order:
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Home slot</th>
+      <th>Slots checked</th>
+      <th>Placed in</th>
+      <th>Probes</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>43</td>
+      <td>3</td>
+      <td>3</td>
+      <td>3</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <td>23</td>
+      <td>3</td>
+      <td>3, 4</td>
+      <td>4</td>
+      <td>2</td>
+    </tr>
+    <tr>
+      <td>62</td>
+      <td>2</td>
+      <td>2</td>
+      <td>2</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <td>13</td>
+      <td>3</td>
+      <td>3, 4, 5</td>
+      <td>5</td>
+      <td>3</td>
+    </tr>
+    <tr>
+      <td>72</td>
+      <td>2</td>
+      <td>2, 3, 4, 5, 6</td>
+      <td>6</td>
+      <td>5</td>
+    </tr>
+    <tr>
+      <td>33</td>
+      <td>3</td>
+      <td>3, 4, 5, 6, 7</td>
+      <td>7</td>
+      <td>5</td>
+    </tr>
+  </tbody>
+</table>
+
+![The final table: 62, 43, 23, 13, 72 and 33 in slots 2 to 7, with 33 checking slots 3 to 7](/blog/dsa/linear-probing.svg)
+
+The total is 17 probes for 6 keys. Look at 72: its home slot is 2, yet it had to walk through keys that belong to slot 3. This is **primary clustering**. A long run of filled slots catches every key that lands anywhere inside it, and so it keeps growing.
+
+**Solved question.** What is the probability that the next key goes into slot 8, if every home slot is equally likely?
+
+A key whose home is slot 8 lands there directly. So does any key whose home is 2, 3, 4, 5, 6 or 7, because it walks to the end of the run. That is 7 of the 10 home slots, so the probability is **7/10**. Slots 0, 1 and 9 have a probability of 1/10 each.
+
+<ArticleQuiz
+  question="Insert 27, 18, 37 and 47 into an empty table of size 10, using h(k) = k mod 10 and linear probing. Where does 47 go?"
+  options={["Slot 7", "Slot 9", "Slot 0", "Slot 1"]}
+  answer="Slot 0"
+/>
+
+## Better ways to probe
+
+**Quadratic probing** takes growing steps: `(h(k) + i²) mod m`. It breaks up long runs. But two keys with the same home slot still follow exactly the same path, which is called **secondary clustering**. It may also fail to find a free slot even when one exists, unless the table size and load factor are chosen carefully.
+
+**Double hashing** uses a second hash function as the step size:
+
+```text
+slot for probe i = (h1(k) + i × h2(k)) mod m
+```
+
+Two keys with the same home slot now usually take different steps, so they separate.
+
+**Solved question.** Let `m = 11`, `h1(k) = k mod 11` and `h2(k) = 1 + (k mod 9)`. Which slots does the key 25 check first?
+
+```text
+h1(25) = 25 mod 11 = 3
+h2(25) = 1 + (25 mod 9) = 1 + 7 = 8
+
+i = 0:  3
+i = 1:  (3 + 8) mod 11  = 0
+i = 2:  (3 + 16) mod 11 = 8
+```
+
+It checks slots **3, 0, 8**. The step `h2(k)` must never be 0, or the key would check the same slot forever. That is why the formula adds 1. A prime `m` guarantees that the probes reach every slot.
+
+## Deleting needs a marker
+
+Suppose you delete 23 from slot 4 and simply empty it. Now search for 13. You check slot 3, move to slot 4, find it empty, and conclude that 13 is not in the table. But 13 is in slot 5.
+
+With open addressing, a deleted slot must be marked **deleted**, not empty. A search continues past the marker, and an insertion may reuse the slot. Chaining has no such problem, because you just remove a list node.
+
+## What a full table costs
+
+These are the expected probes for an **unsuccessful** search, assuming keys spread evenly:
+
+<table>
+  <thead>
+    <tr>
+      <th>Load factor</th>
+      <th>Linear probing</th>
+      <th>Ideal double hashing</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>0.5</td>
+      <td>2.5</td>
+      <td>2</td>
+    </tr>
+    <tr>
+      <td>0.9</td>
+      <td>50.5</td>
+      <td>10</td>
+    </tr>
+  </tbody>
+</table>
+
+The formulas are:
+
+```text
+Linear probing:         (1/2) × (1 + 1 / (1 - α)²)
+Ideal double hashing:   1 / (1 - α)
+```
+
+Going from half full to 90% full makes linear probing about 20 times slower. This is why real hash tables move to a bigger array before they get close to full.
+
+**One more probability question.** Three keys go into 10 slots, and every slot is equally likely. What is the chance of no collision?
+
+The first key is always safe, the second avoids 1 slot and the third avoids 2:
+
+```text
+10/10 × 9/10 × 8/10 = 0.72
+```
+
+## Mistakes that cost marks
+
+- **Forgetting to wrap around** from the last slot to slot 0.
+- **Counting collisions when the question asks for probes.** A key placed on its third probe had 2 collisions.
+- **Calling hashing O(1) without a condition.** That is the average with a sensible load factor. The worst case is O(n).
+- **Using hashing for range queries.** Finding every key between 20 and 40 needs a sorted structure such as a balanced tree, because hashing destroys the order.
+
+<ArticleQuiz
+  question="Why must a deleted slot be marked in open addressing, not simply emptied?"
+  options={["To save memory", "So a later search does not stop too early", "To keep the load factor below 1", "Because the hash function changes"]}
+  answer="So a later search does not stop too early"
+/>
+
+## Quick revision
+
+- Load factor α = n / m. It can pass 1 only with chaining.
+- Chaining: average search O(1 + α), worst case O(n).
+- Linear probing suffers from primary clustering, and quadratic probing from secondary clustering.
+- Double hashing: the second function must never return 0.
+- Deleted slots need a marker in open addressing.
+
+Now try the [hashing previous year questions](/pyq/practice/data-structures/hashing). Before you start, fill the six-key table again from memory and check that you reach 17 probes.
