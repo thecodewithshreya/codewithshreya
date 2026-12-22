@@ -7,7 +7,7 @@ import { SubjectCard } from "@/components/subject-cards";
 import { TrackSection } from "@/components/track-page";
 import { practiceHref, pyqSubjects } from "@/lib/pyq-practice";
 import { getSiteContent, subjectsWithContent } from "@/lib/site-content";
-import { contentForSubject, getSubject, showTracks, subjects, tracks } from "@/lib/subjects";
+import { contentForSubject, getSubject, subjects, tracks } from "@/lib/subjects";
 
 type TopicPageProps = { params: Promise<{ slug: string }> };
 
@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: TopicPageProps): Promise<Meta
   const audience = subject.tracks.map((track) => tracks[track].label).join(" and ");
   return {
     title: `${subject.name}: notes, videos and quizzes`,
-    description: showTracks ? `${subject.name} for ${audience}: ${subject.description}` : subject.description,
+    description: `${subject.name} for ${audience}: ${subject.description}`,
     alternates: { canonical: `/topics/${subject.slug}` },
   };
 }
@@ -54,7 +54,7 @@ export default async function TopicPage({ params }: TopicPageProps) {
             <Link href="/topics" className="inline-flex items-center gap-1 hover:text-violet-300">
               <ArrowLeft size={15} /> All subjects
             </Link>
-            {(showTracks ? subject.tracks : []).map((track) => (
+            {subject.tracks.map((track) => (
               <Link
                 key={track}
                 href={tracks[track].href}
@@ -96,7 +96,7 @@ export default async function TopicPage({ params }: TopicPageProps) {
           <section className="container-page pb-14">
             <div className="card p-8 text-center">
               <h2 className="text-xl font-bold">Lessons for this subject are being prepared</h2>
-              <p className="mt-2 text-gray-400">Meanwhile, have a look at the other subjects.</p>
+              <p className="mt-2 text-gray-400">Meanwhile, practise with the previous year papers and other subjects.</p>
             </div>
           </section>
         ) : null}
@@ -146,7 +146,7 @@ export default async function TopicPage({ params }: TopicPageProps) {
           </div>
         ) : null}
 
-        {showTracks && subject.tracks.includes("gate") ? (
+        {subject.tracks.includes("gate") ? (
           <section className="container-page grid gap-4 pb-14">
             {pyqSubjects
               .filter((pyqSubject) => pyqSubject.siteSubject === subject.slug)

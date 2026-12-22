@@ -11,7 +11,7 @@ const destinations = [
   { href: "/blog", label: "Articles", icon: BookOpenText },
   { href: "/quizzes", label: "Quizzes", icon: FileQuestion },
   { href: "/videos", label: "Videos", icon: PlayCircle },
-  { href: "/topics", label: "Subjects", icon: GraduationCap },
+  { href: "/pyq", label: "Previous year papers", icon: GraduationCap },
 ];
 
 export default function NotFound() {
@@ -31,7 +31,7 @@ export default function NotFound() {
             <input
               type="search"
               name="q"
-              placeholder="Search articles, videos, quizzes"
+              placeholder="Search articles, quizzes, PYQs"
               className="w-full rounded-lg border border-line bg-panel/75 py-3 pl-11 pr-4 text-sm text-white outline-none transition focus:border-violet-400 focus:ring-4 focus:ring-violet-500/10"
             />
           </label>

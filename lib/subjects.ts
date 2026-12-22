@@ -5,11 +5,6 @@ import type { ArticleSummary, QuizSummary, VideoSummary } from "@/lib/dynamic-co
 
 export type TrackId = "gate" | "jobs";
 
-// GATE and Job prep are hidden for now so the blog leads. While this is false, subject
-// cards and pages show no track badges, links or GATE papers. The /gate, /interview-prep
-// and /pyq pages still work by direct link. Their menu and footer links were removed too.
-export const showTracks: boolean = false;
-
 export type Track = {
   id: TrackId;
   href: string;
