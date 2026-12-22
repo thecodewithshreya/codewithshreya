@@ -17,8 +17,10 @@ export default async function BlogPage() {
     <>
       <section className="container-page py-10">
         <div className="mb-8">
-          <p className="eyebrow">The CodeWithShreya blog</p>
-          <h1 className="mt-2 text-3xl font-black text-white">Clear explanations</h1>
+          <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">Articles</h1>
+          <p className="mt-3 max-w-2xl leading-7 text-gray-400">
+            Computer science, .NET and developer tools, explained with worked examples.
+          </p>
           <ReadCount
             slugs={articles.flatMap((article) => (article.slug ? [article.slug] : []))}
           />

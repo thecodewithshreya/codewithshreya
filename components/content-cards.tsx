@@ -4,7 +4,7 @@ import { ArticleReadBadge, QuizBestBadge } from "./progress-badges";
 import { PyqCardActions } from "./pyq-card-actions";
 import { VideoEmbedPreview } from "./video-embed-preview";
 import { TitleText } from "./title-text";
-import { categoryLabel, plainTitle } from "@/lib/title";
+import { categoryLabel, plainTitle, shortTitle } from "@/lib/title";
 import { articleTone, iconTile, levelDots, quizTone, toneText, videoPoster, videoTone } from "@/lib/palette";
 
 type Article = {
@@ -27,7 +27,7 @@ export function ArticleCard({ article }: { article: Article }) {
         <span>{article.date}</span>
         {article.slug ? <span className="ml-auto"><ArticleReadBadge slug={article.slug} /></span> : null}
       </div>
-      <h3 className="mt-3 text-lg font-semibold leading-snug"><TitleText title={article.title} /></h3>
+      <h3 className="mt-3 text-lg font-semibold leading-snug"><TitleText title={shortTitle(article.title)} /></h3>
       <p className="mt-2 line-clamp-3 text-sm leading-6 text-gray-400">{article.excerpt}</p>
       <div className="mt-auto pt-4">
         {article.slug ? (

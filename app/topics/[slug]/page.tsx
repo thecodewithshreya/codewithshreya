@@ -3,8 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, FileText, ListChecks } from "lucide-react";
 import { ArticleCard, QuizCard, VideoCard } from "@/components/content-cards";
+import { NoteList } from "@/components/subject-notes";
 import { SubjectCard } from "@/components/subject-cards";
 import { TrackSection } from "@/components/track-page";
+import { gateNotes } from "@/lib/notes";
 import { practiceHref, pyqSubjects } from "@/lib/pyq-practice";
 import { getSiteContent, subjectsWithContent } from "@/lib/site-content";
 import { contentForSubject, getSubject, subjects, tracks } from "@/lib/subjects";
@@ -38,6 +40,8 @@ export default async function TopicPage({ params }: TopicPageProps) {
 
   const all = await getSiteContent();
   const { articles, videos, quizzes } = contentForSubject(subject, all);
+  const notes = gateNotes(articles).find((group) => group.subject.slug === subject.slug);
+  const otherArticles = articles.filter((article) => !notes?.notes.includes(article));
   const related = subjectsWithContent(all)
     .filter(
       (item) => item.subject.slug !== subject.slug && item.subject.tracks.some((track) => subject.tracks.includes(track)),
@@ -57,7 +61,7 @@ export default async function TopicPage({ params }: TopicPageProps) {
               <Link
                 key={track}
                 href={tracks[track].href}
-                className="rounded-full border border-line px-2.5 py-0.5 text-xs hover:border-violet-400 hover:text-violet-300"
+                className="rounded-md border border-line px-2.5 py-0.5 text-xs hover:border-violet-400 hover:text-violet-300"
               >
                 {tracks[track].label}
               </Link>
@@ -100,27 +104,22 @@ export default async function TopicPage({ params }: TopicPageProps) {
           </section>
         ) : null}
 
-        {quizzes.length ? (
-          <div id="quizzes" className="scroll-mt-24">
-            <TrackSection title="Practice quizzes">
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {quizzes.map((quiz) => (
-                  <QuizCard key={quiz.slug ?? quiz.title} quiz={quiz} />
-                ))}
-              </div>
-            </TrackSection>
-          </div>
-        ) : null}
-
         {articles.length ? (
           <div id="articles" className="scroll-mt-24">
-            <TrackSection title="Articles">
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {articles.map((article) => (
-                  <ArticleCard key={article.slug} article={article} />
-                ))}
-              </div>
-            </TrackSection>
+            {notes ? (
+              <TrackSection title="Notes" description="In study order. Start at the top and work down.">
+                <NoteList group={notes} />
+              </TrackSection>
+            ) : null}
+            {otherArticles.length ? (
+              <TrackSection title={notes ? "More articles" : "Articles"}>
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  {otherArticles.map((article) => (
+                    <ArticleCard key={article.slug} article={article} />
+                  ))}
+                </div>
+              </TrackSection>
+            ) : null}
           </div>
         ) : null}
 
@@ -139,6 +138,18 @@ export default async function TopicPage({ params }: TopicPageProps) {
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {videos.slice(0, videoPreviewLimit).map((video) => (
                   <VideoCard key={video.id ?? video.youtubeId ?? video.title} video={video} />
+                ))}
+              </div>
+            </TrackSection>
+          </div>
+        ) : null}
+
+        {quizzes.length ? (
+          <div id="quizzes" className="scroll-mt-24">
+            <TrackSection title="Practice quizzes">
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {quizzes.map((quiz) => (
+                  <QuizCard key={quiz.slug ?? quiz.title} quiz={quiz} />
                 ))}
               </div>
             </TrackSection>

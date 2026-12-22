@@ -43,8 +43,8 @@ export function RelatedContent({
       ) : null}
 
       {articles.length > 0 ? (
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {articles.map((article) => (
+        <div className="mt-6 grid gap-4 sm:grid-cols-2">
+          {articles.slice(0, 2).map((article) => (
             <ArticleCard key={article.slug} article={article} />
           ))}
         </div>

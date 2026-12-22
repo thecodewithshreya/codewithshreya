@@ -26,3 +26,9 @@ export function plainTitle(title: string) {
 export function categoryLabel(category: string) {
   return category === "DotNet" ? ".NET" : category;
 }
+
+// Exam notes have long search-friendly titles ("Heaps for GATE: build-heap, …").
+// In lists and cards the topic alone ("Heaps") is easier to scan.
+export function shortTitle(title: string) {
+  return title.replace(/^(.+?) for GATE:.*$/, "$1");
+}

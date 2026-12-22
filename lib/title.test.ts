@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { plainTitle, splitTitle } from "@/lib/title";
+import { plainTitle, shortTitle, splitTitle } from "@/lib/title";
 
 describe("title helpers", () => {
   it("splits backtick spans into code parts", () => {
@@ -19,5 +19,14 @@ describe("title helpers", () => {
 
   it("strips the backticks for plain text", () => {
     expect(plainTitle("`var` vs `dynamic` in C#")).toBe("var vs dynamic in C#");
+  });
+});
+
+describe("shortTitle", () => {
+  it("keeps only the topic of an exam note and leaves other titles alone", () => {
+    expect(shortTitle("Heaps for GATE: build-heap, heap sort and solved questions")).toBe("Heaps");
+    expect(shortTitle("IP addressing explained: classful, subnetting, and CIDR")).toBe(
+      "IP addressing explained: classful, subnetting, and CIDR",
+    );
   });
 });

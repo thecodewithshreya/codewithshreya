@@ -12,62 +12,77 @@ type Article = {
   slug: string | null;
 };
 
-const filters = ["All articles", "DSA", "Core CS", "DBMS", "Programming", ".NET", "DevOps", "Career"] as const;
-type BlogFilter = (typeof filters)[number];
+const allArticles = "All";
+const pageSize = 12;
+
+// Button label -> article categories. Anything not listed is still under "All".
+const filters: Record<string, string[]> = {
+  DSA: ["Data Structures", "Algorithms"],
+  "Operating Systems": ["Operating Systems"],
+  Networks: ["Computer Networks"],
+  DBMS: ["DBMS"],
+  Programming: ["Programming"],
+  ".NET": ["DotNet"],
+  DevOps: ["DevOps"],
+  Career: ["Career"],
+};
 
 export function BlogFilterList({ articles }: { articles: Article[] }) {
-  const [activeFilter, setActiveFilter] = useState<BlogFilter>("All articles");
+  const [activeFilter, setActiveFilter] = useState(allArticles);
+  const [limit, setLimit] = useState(pageSize);
 
   const visibleFilters = useMemo(
-    () => filters.filter((filter) => articles.some((article) => articleMatchesFilter(article, filter))),
+    () =>
+      [allArticles, ...Object.keys(filters)]
+        .map((label) => ({ label, count: articles.filter((article) => matches(article, label)).length }))
+        .filter(({ count }) => count > 0),
     [articles],
   );
   const filteredArticles = useMemo(
-    () => articles.filter((article) => articleMatchesFilter(article, activeFilter)),
+    () => articles.filter((article) => matches(article, activeFilter)),
     [activeFilter, articles],
   );
 
   return (
     <>
       <div className="flex flex-wrap gap-2">
-        {visibleFilters.map((filter) => (
+        {visibleFilters.map(({ label, count }) => (
           <button
-            key={filter}
+            key={label}
             type="button"
-            onClick={() => setActiveFilter(filter)}
+            aria-pressed={activeFilter === label}
+            onClick={() => {
+              setActiveFilter(label);
+              setLimit(pageSize);
+            }}
             className={`rounded-md px-3 py-1.5 text-sm transition-colors ${
-              activeFilter === filter
+              activeFilter === label
                 ? "bg-violet-600 !text-white"
                 : "border border-line text-gray-400 hover:border-violet-500/60 hover:text-white"
             }`}
           >
-            {filter}
+            {label} <span className="ml-1 opacity-70">{count}</span>
           </button>
         ))}
       </div>
 
       <h2 className="sr-only">{activeFilter}</h2>
-      <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {filteredArticles.map((article) => (
+      <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        {filteredArticles.slice(0, limit).map((article) => (
           <ArticleCard key={article.title} article={article} />
         ))}
       </div>
+      {filteredArticles.length > limit ? (
+        <div className="mt-8 text-center">
+          <button type="button" onClick={() => setLimit(filteredArticles.length)} className="button-secondary">
+            Show {filteredArticles.length - limit} more
+          </button>
+        </div>
+      ) : null}
     </>
   );
 }
 
-function articleMatchesFilter(article: Article, filter: BlogFilter): boolean {
-  if (filter === "All articles") return true;
-  if (filter === "DSA") return ["Data Structures", "Algorithms"].includes(article.category);
-  if (filter === "Core CS") {
-    return ["Operating Systems", "Computer Networks"].includes(article.category);
-  }
-  if (filter === ".NET") {
-    return article.category === "DotNet";
-  }
-  if (filter === "Programming") {
-    return article.category === "Programming" && !articleMatchesFilter(article, ".NET");
-  }
-
-  return article.category === filter;
+function matches(article: Article, label: string) {
+  return label === allArticles || filters[label].includes(article.category);
 }

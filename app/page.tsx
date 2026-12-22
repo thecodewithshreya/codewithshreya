@@ -2,16 +2,13 @@ import Link from "next/link";
 import Script from "next/script";
 import { ArrowRight, BookOpen, Code2, PenLine, PlayCircle } from "lucide-react";
 import { ArticleCard } from "@/components/content-cards";
-import { DailyQuestionCard } from "@/components/daily-question-card";
 import { HeroPuzzle } from "@/components/hero-puzzle";
 import { SectionHeading } from "@/components/section-heading";
-import { SubjectNotesGrid } from "@/components/subject-notes";
-import { SubjectCard } from "@/components/subject-cards";
-import { getDailyQuestion } from "@/lib/daily-question";
-import { gateNotes } from "@/lib/notes";
+import { SubjectNotesPreview } from "@/components/subject-notes";
+import { gateNotes, pickVaried } from "@/lib/notes";
 import { staticPyqPapers } from "@/lib/pyq";
-import { getSiteContent, subjectsWithContent } from "@/lib/site-content";
-import { subjects, tracks } from "@/lib/subjects";
+import { getSiteContent } from "@/lib/site-content";
+import { tracks } from "@/lib/subjects";
 
 const organizationJsonLd = {
   "@context": "https://schema.org",
@@ -26,14 +23,8 @@ const organizationJsonLd = {
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const content = await getSiteContent();
-  const { articles, videos, quizzes } = content;
-  const coreSubjects = subjectsWithContent(
-    content,
-    subjects.filter((subject) => subject.tracks.length > 1),
-  );
+  const { articles, videos, quizzes } = await getSiteContent();
   const notes = gateNotes(articles);
-  const daily = getDailyQuestion();
   // Four ways to learn, each one click from the home page.
   const paths = [
     { title: "Read", text: "Short, clear articles on every core topic.", href: "/blog", icon: BookOpen, count: `${articles.length} articles` },
@@ -76,13 +67,13 @@ export default async function Home() {
         <section className="border-b border-line py-16">
           <div className="container-page">
             <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
-              <SectionHeading eyebrow="Latest articles" title="Fresh from the blog" />
+              <SectionHeading eyebrow="Blog" title="Articles to start with" />
               <Link href="/blog" className="button-secondary shrink-0">
                 All articles <ArrowRight size={16} />
               </Link>
             </div>
             <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {articles.slice(0, 9).map((article) => (
+              {pickVaried(articles, 6).map((article) => (
                 <ArticleCard key={article.slug ?? article.title} article={article} />
               ))}
             </div>
@@ -94,13 +85,13 @@ export default async function Home() {
         <section className="border-b border-line py-16">
           <div className="container-page">
             <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
-              <SectionHeading eyebrow="Notes" title="GATE notes by subject" />
+              <SectionHeading eyebrow="Notes" title="GATE notes, in study order" />
               <Link href="/notes" className="button-secondary shrink-0">
                 All notes <ArrowRight size={16} />
               </Link>
             </div>
             <div className="mt-8">
-              <SubjectNotesGrid groups={notes} />
+              <SubjectNotesPreview groups={notes} />
             </div>
           </div>
         </section>
@@ -120,32 +111,6 @@ export default async function Home() {
                 <p className="mt-2 text-sm leading-6 text-gray-400">{text}</p>
                 <p className="mt-4 text-xs font-semibold text-gray-500">{count}</p>
               </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {daily ? (
-        <section className="container-page pb-16">
-          <DailyQuestionCard question={daily} />
-        </section>
-      ) : null}
-
-      <section className="border-t border-line py-16">
-        <div className="container-page">
-          <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
-            <SectionHeading
-              eyebrow="Core subjects"
-              title="Learn once, use it for GATE and interviews"
-              description="DSA, DBMS, operating systems and computer networks are on the GATE syllabus and come up in almost every technical interview."
-            />
-            <Link href="/topics" className="button-secondary shrink-0">
-              All subjects <ArrowRight size={16} />
-            </Link>
-          </div>
-          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {coreSubjects.map(({ subject, content: subjectContent }) => (
-              <SubjectCard key={subject.slug} subject={subject} content={subjectContent} />
             ))}
           </div>
         </div>

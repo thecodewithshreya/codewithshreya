@@ -11,9 +11,12 @@ import { BlogEngagement } from "@/components/blog-engagement";
 import { ReadingProgress } from "@/components/motion/reading-progress";
 import { MarkReadOnFinish } from "@/components/progress-badges";
 import { DynamicArticleContent } from "@/components/dynamic-article-content";
+import { NotePager } from "@/components/note-pager";
 import { RelatedContent } from "@/components/related-content";
 import { ArticleToc, ArticleTocSidebar } from "@/components/article-toc";
 import { extractHeadings, type ArticleHeading } from "@/lib/headings";
+import { notePosition, type NotePosition } from "@/lib/notes";
+import { subjectHref } from "@/lib/subjects";
 import { getRelatedArticles, getRelatedQuizSlug } from "@/lib/related";
 import {
   getAllArticles,
@@ -85,13 +88,14 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
   const article = articles.find((item) => item.slug === slug);
 
   if (article && hasArticle(slug)) {
-    const { default: ArticleContent } = await loadArticle(slug);
+    const [{ default: ArticleContent }, all] = await Promise.all([loadArticle(slug), getAllArticles()]);
 
     return (
       <ArticleLayout
         article={article}
         slug={slug}
-        related={getRelatedArticles(await getAllArticles(), { slug, category: article.category })}
+        position={notePosition(all, slug)}
+        related={getRelatedArticles(all, { slug, category: article.category })}
         headings={await getStaticHeadings(slug)}
       >
         <ArticleContent />
@@ -105,11 +109,14 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
     notFound();
   }
 
+  const all = await getAllArticles();
+
   return (
     <ArticleLayout
       article={dynamicArticle}
       slug={slug}
-      related={getRelatedArticles(await getAllArticles(), { slug, category: dynamicArticle.category })}
+      position={notePosition(all, slug)}
+      related={getRelatedArticles(all, { slug, category: dynamicArticle.category })}
       headings={extractHeadings(dynamicArticle.content, { includeH1: true })}
     >
       <DynamicArticleContent content={dynamicArticle.content} />
@@ -131,12 +138,14 @@ async function getStaticHeadings(slug: string): Promise<ArticleHeading[]> {
 function ArticleLayout({
   article,
   slug,
+  position,
   related,
   headings,
   children,
 }: {
   article: ArticleSummary | DynamicArticleDetail;
   slug: string;
+  position: NotePosition | null;
   related: ArticleSummary[];
   headings: ArticleHeading[];
   children: ReactNode;
@@ -173,16 +182,26 @@ function ArticleLayout({
       <article className="container-page py-12 sm:py-16">
         <div className="mx-auto max-w-3xl lg:grid lg:max-w-[66rem] lg:grid-cols-[minmax(0,48rem)_15rem] lg:gap-12">
         <div className="min-w-0">
-        <Link
-          href="/blog"
-          className="inline-flex items-center gap-2 text-sm text-gray-400 transition hover:text-violet-300"
-        >
-          <ArrowLeft size={16} />
-          Back to all articles
-        </Link>
+        {position ? (
+          <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-sm text-gray-400">
+            <Link href="/notes" className="hover:text-violet-300">Notes</Link>
+            <span aria-hidden="true">/</span>
+            <Link href={subjectHref(position.subject)} className="hover:text-violet-300">{position.subject.name}</Link>
+          </nav>
+        ) : (
+          <Link
+            href="/blog"
+            className="inline-flex items-center gap-2 text-sm text-gray-400 transition hover:text-violet-300"
+          >
+            <ArrowLeft size={16} />
+            All articles
+          </Link>
+        )}
 
-        <header className="mt-10 border-b border-line pb-8">
-          <p className="eyebrow">{categoryLabel(article.category)}</p>
+        <header className="mt-8 border-b border-line pb-8">
+          <p className="eyebrow">
+            {position ? `Note ${position.number} of ${position.total}` : categoryLabel(article.category)}
+          </p>
           <h1 className="mt-4 text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
             <TitleText title={article.title} />
           </h1>
@@ -200,9 +219,10 @@ function ArticleLayout({
             {children}
           </div>
           <MarkReadOnFinish slug={slug} />
+          {position ? <NotePager position={position} /> : null}
         </BlogEngagement>
 
-        <RelatedContent articles={related} quizSlug={getRelatedQuizSlug(article.category)} />
+        <RelatedContent articles={position ? [] : related} quizSlug={getRelatedQuizSlug(article.category)} />
         </div>
 
         <ArticleTocSidebar headings={headings} />

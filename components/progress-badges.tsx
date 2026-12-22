@@ -36,7 +36,7 @@ export function ReadCount({ slugs }: { slugs: string[] }) {
   if (!count) return null;
 
   return (
-    <p className="mt-3 inline-flex items-center gap-1.5 text-sm text-emerald-300">
+    <p className="mt-3 inline-flex items-center gap-1.5 text-sm text-emerald-700 dark:text-emerald-400">
       <CheckCircle2 size={15} />
       You have read {count} of {slugs.length} articles
     </p>
@@ -63,4 +63,23 @@ export function MarkReadOnFinish({ slug }: { slug: string }) {
   }, [slug]);
 
   return <div ref={ref} aria-hidden className="h-px" />;
+}
+
+// "2 of 7 read" with a thin bar, for one subject's notes.
+export function ReadingProgressBar({ slugs }: { slugs: string[] }) {
+  const count = useProgress(() => {
+    const read = getReadArticles();
+    return slugs.filter((slug) => read[slug]).length;
+  }, 0);
+
+  return (
+    <div className="w-32 shrink-0">
+      <p className="text-right text-xs text-gray-500">
+        {count} of {slugs.length} read
+      </p>
+      <div aria-hidden className="mt-1.5 h-1 overflow-hidden rounded bg-gray-500/20">
+        <div className="h-full bg-emerald-500" style={{ width: `${(count / slugs.length) * 100}%` }} />
+      </div>
+    </div>
+  );
 }
