@@ -3,6 +3,7 @@ import Script from "next/script";
 import { ArrowRight, BookOpen, Code2, PenLine, PlayCircle } from "lucide-react";
 import { ArticleCard } from "@/components/content-cards";
 import { DailyQuestionCard } from "@/components/daily-question-card";
+import { HeroPuzzle } from "@/components/hero-puzzle";
 import { SectionHeading } from "@/components/section-heading";
 import { SubjectNotesGrid } from "@/components/subject-notes";
 import { SubjectCard } from "@/components/subject-cards";
@@ -50,21 +51,24 @@ export default async function Home() {
       />
 
       <section className="premium-hero relative overflow-hidden border-b border-line">
-        <div className="container-page relative py-14 lg:py-20">
-          <h1 className="max-w-3xl text-4xl font-bold leading-[1.1] tracking-tight text-white sm:text-5xl lg:text-6xl">
-            Crack GATE CSE, one subject at a time.
-          </h1>
-          <p className="mt-5 max-w-xl text-lg leading-8 text-gray-300">
-            Every core subject explained simply, with video lectures, practice quizzes and previous year papers.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link href={tracks.gate.href} className="button-primary">
-              Prepare for GATE <ArrowRight size={16} />
-            </Link>
-            <Link href="/pyq" className="button-secondary">
-              Solve previous papers
-            </Link>
+        <div className="container-page relative grid items-start gap-10 py-14 lg:grid-cols-2 lg:gap-16 lg:py-20">
+          <div className="min-w-0 lg:pt-6">
+            <h1 className="text-4xl font-bold leading-[1.1] tracking-tight text-white sm:text-5xl lg:text-6xl">
+              Ready for GATE CSE? Start with one question.
+            </h1>
+            <p className="mt-5 max-w-xl text-lg leading-8 text-gray-300">
+              Try the one here. If it catches you out, there is a short note that explains why, plus lectures, quizzes and previous year papers for every core subject.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link href={tracks.gate.href} className="button-primary">
+                Prepare for GATE <ArrowRight size={16} />
+              </Link>
+              <Link href="/pyq" className="button-secondary">
+                Solve previous papers
+              </Link>
+            </div>
           </div>
+          <HeroPuzzle />
         </div>
       </section>
 
