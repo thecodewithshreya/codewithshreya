@@ -82,6 +82,60 @@ export const articles = [
     slug: "hashing",
   },
   {
+    category: "Algorithms",
+    title: "Recurrence relations for GATE: recursion trees, the master theorem and solved questions",
+    excerpt:
+      "Turn code into a recurrence and solve it with a recursion tree, expansion or the master theorem, including square roots and extra logs.",
+    date: "10 min read",
+    color: "from-blue-500/30 to-cyan-500/5",
+    slug: "recurrence-relations",
+  },
+  {
+    category: "Algorithms",
+    title: "Divide and conquer for GATE: merge sort, inversions and solved questions",
+    excerpt:
+      "Binary search, merge sort, counting inversions, finding the minimum and maximum together, and Strassen, all with worked numbers.",
+    date: "10 min read",
+    color: "from-blue-500/30 to-cyan-500/5",
+    slug: "divide-and-conquer",
+  },
+  {
+    category: "Algorithms",
+    title: "Sorting algorithms for GATE: quicksort, lower bounds and solved questions",
+    excerpt:
+      "Compare insertion, selection, merge, quick and heap sort on one array, prove the n log n limit, and see when counting and radix sort win.",
+    date: "11 min read",
+    color: "from-blue-500/30 to-cyan-500/5",
+    slug: "sorting-and-searching",
+  },
+  {
+    category: "Algorithms",
+    title: "Greedy algorithms for GATE: Huffman coding, knapsack and solved questions",
+    excerpt:
+      "Activity selection, fractional knapsack, Huffman coding and job scheduling, with small examples that show where greedy fails.",
+    date: "10 min read",
+    color: "from-blue-500/30 to-cyan-500/5",
+    slug: "greedy-algorithms",
+  },
+  {
+    category: "Algorithms",
+    title: "Dynamic programming for GATE: LCS, knapsack, matrix chain and solved questions",
+    excerpt:
+      "Fill the LCS, 0/1 knapsack and matrix chain tables by hand, and learn a four-step recipe for any dynamic programming question.",
+    date: "11 min read",
+    color: "from-blue-500/30 to-cyan-500/5",
+    slug: "dynamic-programming",
+  },
+  {
+    category: "Algorithms",
+    title: "Graph algorithms for GATE: BFS, DFS, shortest paths and spanning trees",
+    excerpt:
+      "BFS, DFS, Dijkstra, Bellman-Ford, Kruskal, Prim and topological sort, worked through on one weighted graph.",
+    date: "12 min read",
+    color: "from-blue-500/30 to-cyan-500/5",
+    slug: "graph-algorithms",
+  },
+  {
     category: "Operating Systems",
     title: "Processes, threads, and concurrency explained",
     excerpt: "Understand how modern operating systems schedule and execute your programs.",

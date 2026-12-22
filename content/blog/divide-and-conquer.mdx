@@ -1,0 +1,181 @@
+# Divide and conquer for GATE: merge sort, inversions and solved questions
+
+Two friends rank the same six films. How different are their rankings? One good measure is the number of pairs they disagree on. Checking every pair takes O(n^2) steps.
+
+You can count the same pairs in O(n log n) while doing something else entirely: sorting the list with merge sort. The count comes almost free.
+
+That is typical of divide and conquer. This note uses one array, `[5, 2, 4, 7, 1, 3]`, to show the pattern, and then solves the questions GATE likes to build from it.
+
+## Three steps
+
+1. **Divide** the problem into smaller problems of the same kind.
+2. **Conquer** each one by recursion, until it is small enough to answer directly.
+3. **Combine** the small answers into the full answer.
+
+The running time follows from the three steps:
+
+```text
+T(n) = (number of parts) × T(size of a part) + cost of dividing and combining
+```
+
+For most algorithms the thinking is in just one step. Merge sort divides easily and works hard to combine. Quicksort works hard to divide and has nothing to combine.
+
+## Binary search: throw away half
+
+Binary search is the simplest example, because only one half needs solving. Find 40 in this sorted array, with positions from 0:
+
+```text
+3  8  12  17  25  31  40  52  67
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>low</th>
+      <th>high</th>
+      <th>mid</th>
+      <th>Value at mid</th>
+      <th>Next step</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>0</td>
+      <td>8</td>
+      <td>4</td>
+      <td>25</td>
+      <td>go right</td>
+    </tr>
+    <tr>
+      <td>5</td>
+      <td>8</td>
+      <td>6</td>
+      <td>40</td>
+      <td>found</td>
+    </tr>
+  </tbody>
+</table>
+
+```c
+int binarySearch(int a[], int n, int key) {
+    int low = 0, high = n - 1;
+    while (low <= high) {
+        int mid = low + (high - low) / 2;
+        if (a[mid] == key) return mid;
+        if (a[mid] < key) low = mid + 1;
+        else high = mid - 1;
+    }
+    return -1;
+}
+```
+
+The recurrence is `T(n) = T(n/2) + 1`, which is **O(log n)**. For `n` items the worst case checks `floor(log2 n) + 1` positions, so 1000 items need at most **10** checks.
+
+Two details matter in exam code. `low + (high - low) / 2` avoids the overflow that `(low + high) / 2` can cause for large indexes. And writing `low = mid` in place of `low = mid + 1` can loop forever.
+
+## Merge sort: the work is in combining
+
+Split the array in half, sort each half, and merge the two sorted halves.
+
+```c
+void merge(int a[], int l, int m, int r) {
+    int tmp[r - l + 1], i = l, j = m + 1, k = 0;
+    while (i <= m && j <= r)
+        tmp[k++] = (a[i] <= a[j]) ? a[i++] : a[j++];
+    while (i <= m) tmp[k++] = a[i++];
+    while (j <= r) tmp[k++] = a[j++];
+    for (k = 0; k < r - l + 1; k++) a[l + k] = tmp[k];
+}
+```
+
+![Merge sort on 5 2 4 7 1 3: the halves 2 4 5 and 1 3 7 merge into 1 2 3 4 5 7](/blog/dsa/merge-sort.svg)
+
+Merging `n` items takes O(n), so `T(n) = 2T(n/2) + n`, which is **O(n log n)** in the best, average and worst cases. It needs O(n) extra space for the temporary array.
+
+The `<=` in the merge is what makes the sort **stable**: when two values are equal, the one from the left half goes first. Change it to `<` and equal items swap their order.
+
+## Counting inversions
+
+An **inversion** is a pair in the wrong order: a larger value placed before a smaller one. A sorted array has 0. An array in reverse order has `n(n-1)/2`, the most possible.
+
+Look at the last merge, with left half `2 4 5` and right half `1 3 7`:
+
+- When 1 is taken, all 3 items left in the left half are larger than it. Add **3**.
+- When 3 is taken, 4 and 5 are still waiting. Add **2**.
+- When 7 is considered, the left half is already empty. Add **0**.
+
+So that merge finds 5 inversions. The rule is short: **whenever you take an item from the right half, add the number of items still left in the left half.**
+
+The left half `5 2 4` has 2 inversions inside it, and the right half `7 1 3` has 2. The total is 2 + 2 + 5 = **9**, found in O(n log n) time.
+
+<ArticleQuiz
+  question="How many inversions does the array [4, 3, 2, 1] have?"
+  options={["3", "4", "6", "8"]}
+  answer="6"
+/>
+
+## Finding the minimum and maximum together
+
+Finding the minimum takes `n - 1` comparisons, and so does the maximum. Doing both separately takes `2n - 2`. Can it be done with fewer?
+
+Yes. Compare the items in pairs first. The smaller one of each pair can only be the minimum, and the larger one can only be the maximum. For even `n`:
+
+```text
+n/2         comparisons to form the pairs
+n/2 - 1     to find the minimum among the smaller ones
+n/2 - 1     to find the maximum among the larger ones
+----------------------------------------------
+3n/2 - 2    in total
+```
+
+For `n = 100` that is **148** comparisons instead of 198. A divide and conquer version reaches the same count when `n` is a power of 2.
+
+## Strassen: one multiplication fewer
+
+Multiplying two `n × n` matrices by splitting each into four blocks needs 8 block multiplications:
+
+```text
+T(n) = 8T(n/2) + n^2   →   O(n^3)
+```
+
+That is no better than the ordinary method. Strassen found a way to use only 7 block multiplications, with more additions:
+
+```text
+T(n) = 7T(n/2) + n^2   →   O(n^2.81)
+```
+
+Extra additions cost only O(n^2), so they do not change the result. Reducing the number of recursive calls does.
+
+## Solved question: how many comparisons does merging need?
+
+Two sorted lists have sizes `m` and `n`. The worst case is `m + n - 1` comparisons, because every comparison places one item and the last item is free.
+
+Now suppose you must merge sorted lists of sizes 10, 20 and 30, two at a time. In which order?
+
+- 10 with 20 costs 29, then 30 with 30 costs 59. The total is **88**.
+- 20 with 30 costs 49, then 10 with 50 costs 59. The total is **108**.
+
+Merge the smallest lists first. It is the same greedy idea that is behind Huffman coding.
+
+## Mistakes that cost marks
+
+- **Using binary search on unsorted data.** Sorting first costs O(n log n).
+- **Saying merge sort is faster on sorted input.** The standard version always takes O(n log n).
+- **Forgetting merge sort's extra space**, which is O(n) for arrays.
+- **Confusing inversions with swaps.** Inversions equal the number of *adjacent* swaps needed to sort, as in bubble sort.
+
+<ArticleQuiz
+  question="How many comparisons are enough to find both the minimum and maximum of 50 items?"
+  options={["49", "73", "75", "98"]}
+  answer="73"
+/>
+
+## Quick revision
+
+- Divide, conquer, combine. Write the recurrence from the code.
+- Binary search: O(log n), at most `floor(log2 n) + 1` checks.
+- Merge sort: O(n log n) always, O(n) space, stable.
+- Inversions: add the size of the remaining left half each time the right side wins.
+- Minimum and maximum together: `3n/2 - 2` comparisons for even `n`.
+
+Next, solve the [divide and conquer previous year questions](/pyq/practice/algorithms/divide-and-conquer). As a warm-up, count the inversions in `[3, 1, 4, 2]` by hand and then with the merge rule.

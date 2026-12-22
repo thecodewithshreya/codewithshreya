@@ -17,6 +17,18 @@ const articleLoaders = {
     import("@/content/blog/heaps.mdx"),
   "hashing": () =>
     import("@/content/blog/hashing.mdx"),
+  "recurrence-relations": () =>
+    import("@/content/blog/recurrence-relations.mdx"),
+  "divide-and-conquer": () =>
+    import("@/content/blog/divide-and-conquer.mdx"),
+  "sorting-and-searching": () =>
+    import("@/content/blog/sorting-and-searching.mdx"),
+  "greedy-algorithms": () =>
+    import("@/content/blog/greedy-algorithms.mdx"),
+  "dynamic-programming": () =>
+    import("@/content/blog/dynamic-programming.mdx"),
+  "graph-algorithms": () =>
+    import("@/content/blog/graph-algorithms.mdx"),
   "sql-joins-without-confusion": () =>
     import("@/content/blog/sql-joins-without-confusion.mdx"),
   "dotnet-localization-globalization": () =>

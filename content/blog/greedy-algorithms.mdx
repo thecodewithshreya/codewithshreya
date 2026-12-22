@@ -1,0 +1,298 @@
+# Greedy algorithms for GATE: Huffman coding, knapsack and solved questions
+
+A shop has coins of value 1, 3 and 4. You must pay exactly 6 with as few coins as possible.
+
+The natural method is to take the largest coin that fits: 4, then 1, then 1. That is three coins. But 3 + 3 does it with **two**.
+
+Taking the best-looking choice at each step is called a **greedy** method. It is fast and simple, and here it is wrong. The skill GATE tests is knowing when greedy works, and carrying it out accurately when it does.
+
+## When does greedy work?
+
+A greedy algorithm makes one choice, never changes it, and solves what remains. It gives the best answer when both of these hold:
+
+1. **Greedy choice property.** Some best solution contains the greedy choice.
+2. **Optimal substructure.** After that choice, the best answer to the rest completes the best answer to the whole.
+
+The usual proof is an **exchange argument**: take any best solution, swap in the greedy choice, and show that it does not get worse. To disprove a greedy method, one counterexample is enough, like the coins above.
+
+## Activity selection: finish early
+
+One room, seven activities. Choose as many as possible without overlaps. An activity may start exactly when another ends.
+
+<table>
+  <thead>
+    <tr>
+      <th>Activity</th>
+      <th>Start</th>
+      <th>Finish</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>A</td>
+      <td>1</td>
+      <td>4</td>
+    </tr>
+    <tr>
+      <td>B</td>
+      <td>3</td>
+      <td>5</td>
+    </tr>
+    <tr>
+      <td>C</td>
+      <td>0</td>
+      <td>6</td>
+    </tr>
+    <tr>
+      <td>D</td>
+      <td>5</td>
+      <td>7</td>
+    </tr>
+    <tr>
+      <td>E</td>
+      <td>6</td>
+      <td>9</td>
+    </tr>
+    <tr>
+      <td>F</td>
+      <td>8</td>
+      <td>10</td>
+    </tr>
+    <tr>
+      <td>G</td>
+      <td>7</td>
+      <td>11</td>
+    </tr>
+  </tbody>
+</table>
+
+**The rule: always take the activity that finishes first**, then skip everything that overlaps it.
+
+- Take A, which finishes at 4. B and C start too early, so skip them.
+- Take D, which finishes at 7. Skip E, which starts at 6.
+- F finishes at 10 and starts at 8, so take F.
+- G starts at 7, so it overlaps F. Skip it.
+
+The answer is **A, D, F**: three activities. Sorting by finish time takes O(n log n), and the scan takes O(n).
+
+Why finish time? The activity that ends first leaves the most room for the others. Choosing the earliest start fails, because one long activity can block everything. Choosing the shortest activity fails too, because a short one can overlap two good ones.
+
+## Knapsack: greedy works for one version only
+
+A bag can carry 20 kg.
+
+<table>
+  <thead>
+    <tr>
+      <th>Item</th>
+      <th>Value</th>
+      <th>Weight</th>
+      <th>Value per kg</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>P</td>
+      <td>30</td>
+      <td>5</td>
+      <td>6</td>
+    </tr>
+    <tr>
+      <td>Q</td>
+      <td>40</td>
+      <td>10</td>
+      <td>4</td>
+    </tr>
+    <tr>
+      <td>R</td>
+      <td>45</td>
+      <td>15</td>
+      <td>3</td>
+    </tr>
+  </tbody>
+</table>
+
+**Fractional knapsack.** You may take part of an item. Take the highest value per kg first:
+
+- all of P: 5 kg, value 30
+- all of Q: 10 kg, value 40
+- 5 kg out of 15 kg of R: value 45 × 5/15 = 15
+
+The total is **85**, and greedy is always optimal here.
+
+**0/1 knapsack.** You take an item whole or not at all. The same rule picks P and Q for a value of 70, and then R does not fit. But P and R together weigh exactly 20 kg and are worth **75**.
+
+Greedy fails because it leaves 5 kg of the bag empty and cannot go back. The 0/1 version needs dynamic programming.
+
+<ArticleQuiz
+  question="For which problem does choosing the highest value per kg first always give the best answer?"
+  options={["0/1 knapsack", "Fractional knapsack", "Both", "Neither"]}
+  answer="Fractional knapsack"
+/>
+
+## Huffman coding: short codes for common letters
+
+A file has 100 letters: A 40, B 25, C 15, D 12 and E 8. With a fixed length you need 3 bits for each of 5 letters, so 300 bits. Huffman coding gives common letters shorter codes.
+
+**The rule: repeatedly join the two smallest frequencies.**
+
+<table>
+  <thead>
+    <tr>
+      <th>Step</th>
+      <th>Join</th>
+      <th>New node</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1</td>
+      <td>E 8 and D 12</td>
+      <td>20</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>C 15 and 20</td>
+      <td>35</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>B 25 and 35</td>
+      <td>60</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>A 40 and 60</td>
+      <td>100</td>
+    </tr>
+  </tbody>
+</table>
+
+![Huffman tree: A is one level below the root, B two, C three, and E and D four](/blog/dsa/huffman-tree.svg)
+
+Read the codes from the tree, with 0 for left and 1 for right:
+
+<table>
+  <thead>
+    <tr>
+      <th>Letter</th>
+      <th>Count</th>
+      <th>Code</th>
+      <th>Bits used</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>A</td>
+      <td>40</td>
+      <td>`0`</td>
+      <td>40</td>
+    </tr>
+    <tr>
+      <td>B</td>
+      <td>25</td>
+      <td>`10`</td>
+      <td>50</td>
+    </tr>
+    <tr>
+      <td>C</td>
+      <td>15</td>
+      <td>`110`</td>
+      <td>45</td>
+    </tr>
+    <tr>
+      <td>D</td>
+      <td>12</td>
+      <td>`1111`</td>
+      <td>48</td>
+    </tr>
+    <tr>
+      <td>E</td>
+      <td>8</td>
+      <td>`1110`</td>
+      <td>32</td>
+    </tr>
+  </tbody>
+</table>
+
+The total is **215 bits**, an average of 2.15 bits per letter.
+
+**A shortcut.** Add up the new nodes: 20 + 35 + 60 + 100 = **215**. You get the total without writing any codes. Each letter is counted once for every join above it, and that number is its code length.
+
+Huffman codes are **prefix codes**: no code is the beginning of another. That is why `0101100` can be read in only one way: `0`, `10`, `110`, `0`, which is A B C A.
+
+The codes themselves can differ, because you may swap left and right or break ties differently. The total number of bits is always the same. With a min-heap, building the tree takes O(n log n) for `n` different letters.
+
+<ArticleQuiz
+  question="Four letters have frequencies 1, 1, 2 and 4. What is the total number of bits with Huffman coding?"
+  options={["8", "14", "16", "18"]}
+  answer="14"
+/>
+
+## Job scheduling with deadlines
+
+Each job takes one unit of time and pays only if it finishes by its deadline.
+
+<table>
+  <thead>
+    <tr>
+      <th>Job</th>
+      <th>Deadline</th>
+      <th>Profit</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>J1</td>
+      <td>2</td>
+      <td>60</td>
+    </tr>
+    <tr>
+      <td>J2</td>
+      <td>1</td>
+      <td>100</td>
+    </tr>
+    <tr>
+      <td>J3</td>
+      <td>3</td>
+      <td>20</td>
+    </tr>
+    <tr>
+      <td>J4</td>
+      <td>2</td>
+      <td>40</td>
+    </tr>
+  </tbody>
+</table>
+
+**The rule: take jobs from the highest profit down, and put each one in the latest free slot before its deadline.**
+
+- J2 (100) goes in slot 1.
+- J1 (60) goes in slot 2.
+- J4 (40) needs slot 1 or 2. Both are taken, so reject it.
+- J3 (20) goes in slot 3.
+
+The profit is 100 + 60 + 20 = **180**. Using the *latest* free slot keeps the early slots open for jobs with tight deadlines.
+
+## Greedy algorithms you will meet elsewhere
+
+- **Kruskal and Prim** find a minimum spanning tree.
+- **Dijkstra** finds shortest paths when no edge is negative.
+- **Optimal merge** joins sorted files, smallest two first, exactly like Huffman.
+
+## Mistakes that cost marks
+
+- **Using greedy for 0/1 knapsack.** It can miss the best answer.
+- **Sorting activities by start time or length.** Use finish time.
+- **Joining the wrong pair in Huffman.** After every join, look for the two smallest again, including the new node.
+- **Assuming largest-coin-first always works.** It depends on the coin values.
+
+## Quick revision
+
+- Greedy needs the greedy choice property and optimal substructure.
+- Activity selection: earliest finish first.
+- Fractional knapsack: best value per kg first. 0/1 needs dynamic programming.
+- Huffman total bits: the sum of all joined nodes.
+- Job scheduling: highest profit first, latest free slot.
+
+Next, solve the [greedy previous year questions](/pyq/practice/algorithms/greedy). When a question gives a new greedy rule, spend one minute looking for a small counterexample.

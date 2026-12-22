@@ -1,0 +1,300 @@
+# Graph algorithms for GATE: BFS, DFS, shortest paths and spanning trees
+
+Six towns are joined by roads of different lengths. Two people ask you for help.
+
+The first wants the shortest route from A to F. The second wants to lay cable along the roads so that every town is connected, using as little cable as possible.
+
+Both questions use the same map, but they need different algorithms, and the answers use different roads. Mixing them up is the most common mistake in this topic. This note solves both on one graph, step by step.
+
+![Weighted graph on towns A to F with the minimum spanning tree edges highlighted](/blog/dsa/weighted-graph.svg)
+
+The roads are AB 4, AC 2, BC 1, BD 5, CD 8, CE 10, DE 2, DF 6 and EF 3.
+
+## Storing a graph
+
+<table>
+  <thead>
+    <tr>
+      <th></th>
+      <th>Adjacency matrix</th>
+      <th>Adjacency list</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Space</td>
+      <td>O(V²)</td>
+      <td>O(V + E)</td>
+    </tr>
+    <tr>
+      <td>Is there an edge from u to v?</td>
+      <td>O(1)</td>
+      <td>O(degree of u)</td>
+    </tr>
+    <tr>
+      <td>Visit all neighbours of u</td>
+      <td>O(V)</td>
+      <td>O(degree of u)</td>
+    </tr>
+    <tr>
+      <td>Better for</td>
+      <td>dense graphs</td>
+      <td>sparse graphs</td>
+    </tr>
+  </tbody>
+</table>
+
+`V` is the number of vertices and `E` the number of edges. The choice affects running times: BFS and DFS take O(V + E) with lists and O(V²) with a matrix.
+
+## BFS and DFS: two ways to explore
+
+**Breadth-first search** (BFS) uses a **queue**. It visits everything one step away, then everything two steps away, and so on.
+
+**Depth-first search** (DFS) uses a **stack**, usually the recursion stack. It follows one path as far as possible and then comes back.
+
+Take a small graph with edges P-Q, P-R, Q-S and R-T. Start at P and visit neighbours alphabetically:
+
+- BFS: **P Q R S T**
+- DFS: **P Q S R T**
+
+What each one is good for:
+
+- **BFS** finds paths with the fewest edges when the edges have no weights.
+- **DFS** finds cycles, topological orders and strongly connected components.
+
+In a directed graph, DFS finds a cycle exactly when it meets a **back edge**, an edge to a vertex that is still on the recursion stack. Meeting a vertex that is already finished does not mean there is a cycle.
+
+## Dijkstra: shortest paths from one vertex
+
+Keep the best distance known for each vertex. Repeatedly **finalise the closest vertex that is not final yet**, and see whether going through it improves its neighbours.
+
+Start at A:
+
+<table>
+  <thead>
+    <tr>
+      <th>Finalised</th>
+      <th>A</th>
+      <th>B</th>
+      <th>C</th>
+      <th>D</th>
+      <th>E</th>
+      <th>F</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>A</td>
+      <td>**0**</td>
+      <td>4</td>
+      <td>2</td>
+      <td>∞</td>
+      <td>∞</td>
+      <td>∞</td>
+    </tr>
+    <tr>
+      <td>C</td>
+      <td>0</td>
+      <td>3</td>
+      <td>**2**</td>
+      <td>10</td>
+      <td>12</td>
+      <td>∞</td>
+    </tr>
+    <tr>
+      <td>B</td>
+      <td>0</td>
+      <td>**3**</td>
+      <td>2</td>
+      <td>8</td>
+      <td>12</td>
+      <td>∞</td>
+    </tr>
+    <tr>
+      <td>D</td>
+      <td>0</td>
+      <td>3</td>
+      <td>2</td>
+      <td>**8**</td>
+      <td>10</td>
+      <td>14</td>
+    </tr>
+    <tr>
+      <td>E</td>
+      <td>0</td>
+      <td>3</td>
+      <td>2</td>
+      <td>8</td>
+      <td>**10**</td>
+      <td>13</td>
+    </tr>
+    <tr>
+      <td>F</td>
+      <td>0</td>
+      <td>3</td>
+      <td>2</td>
+      <td>8</td>
+      <td>10</td>
+      <td>**13**</td>
+    </tr>
+  </tbody>
+</table>
+
+B improves from 4 to 3 because the route through C is shorter. The shortest route to F is **A C B D E F**, with length 2 + 1 + 5 + 2 + 3 = **13**. It uses five roads, more than the route A C D F, which is 16 long. Fewer edges does not mean shorter.
+
+With a binary heap the time is **O((V + E) log V)**. With a simple array it is O(V²), which is better for dense graphs.
+
+**Negative edges break Dijkstra.** Take directed edges A to B with weight 2, A to C with weight 3, and C to B with weight -2. Dijkstra finalises B at 2. The route through C costs 3 - 2 = 1, but B is already final.
+
+## Bellman-Ford and Floyd-Warshall
+
+**Bellman-Ford** allows negative edges. It checks every edge, `V - 1` times over, because a shortest path has at most `V - 1` edges. If one more round still improves something, the graph has a **negative cycle** that can be reached from the start, and no shortest path exists for the vertices it affects. The time is **O(VE)**.
+
+**Floyd-Warshall** finds the shortest paths between all pairs. It asks, for each vertex `k`, whether going through `k` helps:
+
+```text
+d[i][j] = min( d[i][j],  d[i][k] + d[k][j] )
+```
+
+It takes **O(V³)** time. The loop over `k` must be the outermost one.
+
+<table>
+  <thead>
+    <tr>
+      <th>Situation</th>
+      <th>Use</th>
+      <th>Time</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>No weights</td>
+      <td>BFS</td>
+      <td>O(V + E)</td>
+    </tr>
+    <tr>
+      <td>Weights, none negative</td>
+      <td>Dijkstra</td>
+      <td>O((V + E) log V)</td>
+    </tr>
+    <tr>
+      <td>Some negative weights</td>
+      <td>Bellman-Ford</td>
+      <td>O(VE)</td>
+    </tr>
+    <tr>
+      <td>All pairs</td>
+      <td>Floyd-Warshall</td>
+      <td>O(V³)</td>
+    </tr>
+    <tr>
+      <td>Directed graph with no cycles</td>
+      <td>topological order, then relax</td>
+      <td>O(V + E)</td>
+    </tr>
+  </tbody>
+</table>
+
+<ArticleQuiz
+  question="A road map has weights with some negative values but no negative cycle. Which algorithm finds the shortest paths from one vertex?"
+  options={["BFS", "Dijkstra", "Bellman-Ford", "Kruskal"]}
+  answer="Bellman-Ford"
+/>
+
+## Minimum spanning tree: connect everything cheaply
+
+A **spanning tree** connects all `V` vertices with exactly `V - 1` edges and no cycle. The **minimum spanning tree** (MST) has the smallest total weight.
+
+**Kruskal's algorithm** goes through the edges from the lightest to the heaviest and takes each one that does not form a cycle:
+
+<table>
+  <thead>
+    <tr>
+      <th>Edge</th>
+      <th>Weight</th>
+      <th>Decision</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>BC</td>
+      <td>1</td>
+      <td>take</td>
+    </tr>
+    <tr>
+      <td>AC</td>
+      <td>2</td>
+      <td>take</td>
+    </tr>
+    <tr>
+      <td>DE</td>
+      <td>2</td>
+      <td>take</td>
+    </tr>
+    <tr>
+      <td>EF</td>
+      <td>3</td>
+      <td>take</td>
+    </tr>
+    <tr>
+      <td>AB</td>
+      <td>4</td>
+      <td>skip, makes a cycle with A C B</td>
+    </tr>
+    <tr>
+      <td>BD</td>
+      <td>5</td>
+      <td>take, now 5 edges</td>
+    </tr>
+  </tbody>
+</table>
+
+The total is 1 + 2 + 2 + 3 + 5 = **13**. Sorting the edges dominates the time: **O(E log E)**. A union-find structure does the cycle check.
+
+**Prim's algorithm** grows one tree from any start, always adding the lightest edge that leaves the tree. It reaches the same total, in O((V + E) log V) with a binary heap.
+
+Here the MST total and the shortest route from A to F both happen to be 13. They are different questions, and on most graphs the numbers differ.
+
+**Facts for quick questions**
+
+- If all edge weights are different, there is exactly one MST.
+- The lightest edge of the graph is in some MST.
+- If the heaviest edge of a cycle is heavier than every other edge in that cycle, it is in no MST.
+- Adding the same number to every edge keeps the MST the same. It **can change shortest paths**, because a route with more edges grows by more.
+
+<ArticleQuiz
+  question="You add 5 to the weight of every edge in a connected graph. Which statement is always true?"
+  options={["Shortest paths stay the same", "Every minimum spanning tree stays a minimum spanning tree", "Both stay the same", "Neither stays the same"]}
+  answer="Every minimum spanning tree stays a minimum spanning tree"
+/>
+
+## Topological sort
+
+Some tasks must be done before others. A **topological order** lists the vertices of a directed graph so that every edge points forward. It exists exactly when the graph has no directed cycle.
+
+**Method.** Repeatedly remove a vertex that has no incoming edges. This takes O(V + E).
+
+**Solved question.** How many topological orders does this graph have?
+
+```text
+P → Q,  P → R,  Q → S,  R → S,  S → T
+```
+
+P must come first. Then Q and R can go in either order. S comes after both, and T is last. The answer is **2**: P Q R S T and P R Q S T.
+
+## Mistakes that cost marks
+
+- **Reading an MST path as a shortest path.** The path between two vertices in an MST need not be the shortest.
+- **Using Dijkstra with negative edges.** It can give wrong distances.
+- **Forgetting the storage method.** BFS on a matrix takes O(V²), not O(V + E).
+- **Assuming there is one DFS order.** It depends on the order of the neighbours.
+
+## Quick revision
+
+- BFS: queue, fewest edges. DFS: stack, cycles and topological order.
+- Dijkstra: no negative edges. Bellman-Ford: negative edges and negative cycles.
+- Floyd-Warshall: all pairs, O(V³).
+- MST: `V - 1` edges. Kruskal sorts edges, and Prim grows a tree.
+- Topological order: only for directed graphs with no cycles.
+
+Finish with the [graph algorithm previous year questions](/pyq/practice/algorithms/graph-algorithms). To check yourself, run Dijkstra on the town graph again, this time starting from F.

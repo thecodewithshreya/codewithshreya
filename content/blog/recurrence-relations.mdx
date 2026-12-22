@@ -1,0 +1,227 @@
+# Recurrence relations for GATE: recursion trees, the master theorem and solved questions
+
+Two functions each call themselves twice. One takes O(n) time. The other takes O(2^n), which is hopeless even for `n = 100`. What is the difference?
+
+The first one calls itself on **half** the input. The second one calls itself on an input that is only **one smaller**.
+
+```text
+T(n) = 2T(n/2) + 1    →   O(n)
+T(n) = 2T(n-1) + 1    →   O(2^n)
+```
+
+A recurrence like these describes the running time of a recursive function. This note shows three ways to solve one, and how to choose the right way quickly in the exam.
+
+## From code to recurrence
+
+```c
+void f(int n) {
+    if (n <= 1) return;
+    for (int i = 0; i < n; i++) work();   /* n steps of its own */
+    f(n / 2);
+    f(n / 2);
+}
+```
+
+Ask three questions: how many calls does it make, how large is each call, and how much work is done outside the calls? Here the answers are 2, `n/2` and `n`:
+
+```text
+T(n) = 2T(n/2) + n,    T(1) = 1
+```
+
+One trap appears often. `return 2 * f(n/2);` makes **one** call, not two. Multiplying the result costs a single step, so its recurrence is `T(n) = T(n/2) + 1`, which is O(log n).
+
+## Method 1: draw the recursion tree
+
+Write the outside work at each node and add it up level by level. For `T(n) = 2T(n/2) + n`:
+
+![Recursion tree of T(n) = 2T(n/2) + n: every level adds up to n, and there are log n levels](/blog/dsa/recursion-tree.svg)
+
+- Each level adds up to `n`.
+- The size halves each time, so there are about `log2 n` levels.
+- The total is **O(n log n)**.
+
+The level totals can behave in three ways, and this is the most useful idea in the topic:
+
+1. **Every level costs the same.** Multiply one level by the number of levels.
+2. **Levels shrink quickly going down.** The root dominates.
+3. **Levels grow quickly going down.** The leaves dominate, so count the leaves.
+
+The tree also handles uneven splits. Take `T(n) = T(n/3) + T(2n/3) + n`. Every full level still adds up to `n`, and the longest path has about `log n` levels to base 3/2. The answer is again **O(n log n)**.
+
+## Method 2: expand it
+
+When the size drops by a constant, write out a few terms and look for the pattern.
+
+**Example 1.** `T(n) = T(n-1) + n`
+
+```text
+T(n) = n + (n-1) + (n-2) + ... + 1 = n(n+1)/2   →   O(n^2)
+```
+
+This is quicksort at its worst.
+
+**Example 2.** `T(n) = 2T(n-1) + 1`, with `T(1) = 1`
+
+```text
+T(1) = 1,  T(2) = 3,  T(3) = 7,  T(4) = 15   →   2^n - 1
+```
+
+This is the number of moves in the Tower of Hanoi with `n` disks.
+
+## Method 3: the master theorem
+
+For recurrences of this form, where `a ≥ 1` and `b > 1` are constants:
+
+```text
+T(n) = a T(n/b) + n^k
+```
+
+Compare `k` with `log_b a`. The value `n^(log_b a)` is the number of leaves in the recursion tree.
+
+<table>
+  <thead>
+    <tr>
+      <th>Compare</th>
+      <th>Who dominates</th>
+      <th>Answer</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>`k` is smaller than `log_b a`</td>
+      <td>the leaves</td>
+      <td>`n^(log_b a)`</td>
+    </tr>
+    <tr>
+      <td>`k` equals `log_b a`</td>
+      <td>all levels equally</td>
+      <td>`n^k × log n`</td>
+    </tr>
+    <tr>
+      <td>`k` is larger than `log_b a`</td>
+      <td>the root</td>
+      <td>`n^k`</td>
+    </tr>
+  </tbody>
+</table>
+
+These are the same three cases as in the recursion tree. Now use the table:
+
+<table>
+  <thead>
+    <tr>
+      <th>Recurrence</th>
+      <th>`log_b a`</th>
+      <th>`k`</th>
+      <th>Answer</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>`T(n/2) + 1`</td>
+      <td>0</td>
+      <td>0</td>
+      <td>`log n`</td>
+    </tr>
+    <tr>
+      <td>`2T(n/2) + 1`</td>
+      <td>1</td>
+      <td>0</td>
+      <td>`n`</td>
+    </tr>
+    <tr>
+      <td>`2T(n/2) + n`</td>
+      <td>1</td>
+      <td>1</td>
+      <td>`n log n`</td>
+    </tr>
+    <tr>
+      <td>`2T(n/2) + n^2`</td>
+      <td>1</td>
+      <td>2</td>
+      <td>`n^2`</td>
+    </tr>
+    <tr>
+      <td>`3T(n/2) + n`</td>
+      <td>1.585</td>
+      <td>1</td>
+      <td>`n^1.585`</td>
+    </tr>
+    <tr>
+      <td>`4T(n/2) + n`</td>
+      <td>2</td>
+      <td>1</td>
+      <td>`n^2`</td>
+    </tr>
+    <tr>
+      <td>`7T(n/2) + n^2`</td>
+      <td>2.807</td>
+      <td>2</td>
+      <td>`n^2.807`</td>
+    </tr>
+  </tbody>
+</table>
+
+The last row is Strassen's matrix multiplication.
+
+<ArticleQuiz
+  question="What is the solution of T(n) = 2T(n/4) + √n?"
+  options={["O(√n)", "O(√n log n)", "O(n)", "O(n log n)"]}
+  answer="O(√n log n)"
+/>
+
+## When there is an extra log
+
+If the outside work is `n^k × log n` and `k` equals `log_b a`, add one more log to the answer:
+
+```text
+T(n) = 2T(n/2) + n log n   →   O(n log^2 n)
+```
+
+The recursion tree shows why. The levels cost `n log n`, `n log(n/2)`, `n log(n/4)` and so on. That is `n` times the sum of the numbers from 1 to `log n`.
+
+The basic theorem does **not** cover every case. `T(n) = 2T(n/2) + n / log n` falls into a gap: the outside work is smaller than `n`, but not by a power of `n`. The recursion tree gives O(n log log n).
+
+## Square roots: change the variable
+
+`T(n) = T(√n) + 1` is not in the form `n/b`. Let `m = log2 n`. Taking a square root halves the logarithm, so define `S(m) = T(2^m)`:
+
+```text
+S(m) = S(m/2) + 1   →   S(m) = O(log m)
+T(n) = O(log log n)
+```
+
+**Solved question.** Solve `T(n) = 2T(√n) + log n`.
+
+The same change gives `S(m) = 2S(m/2) + m`, which is O(m log m). Put `m = log n` back, and the answer is **O(log n × log log n)**.
+
+## How to choose a method in the exam
+
+- Size is divided by a constant, with equal parts: master theorem.
+- Uneven parts, such as `n/3` and `2n/3`: recursion tree.
+- Size drops by a constant, such as `n-1`: expand it.
+- Square roots: let `m = log n`.
+- Still unsure: compute `T(1)`, `T(2)`, `T(4)`, `T(8)` and test the options.
+
+## Mistakes that cost marks
+
+- **Counting a multiplication as a second call.** Count how many times the function name runs.
+- **Using the master theorem for `T(n-1)`.** The size must be divided, not reduced by a constant.
+- **Ignoring the work outside the calls.** A loop of `n` steps can change the answer completely.
+- **Assuming `T(n/3) + T(2n/3) + n` is O(n).** The two parts still add up to `n` on every level.
+
+<ArticleQuiz
+  question="int g(int n) { if (n <= 1) return 1; return g(n/2) + g(n/2) + 5; } What is its time complexity?"
+  options={["O(log n)", "O(n)", "O(n log n)", "O(n^2)"]}
+  answer="O(n)"
+/>
+
+## Quick revision
+
+- Read the code: number of calls, size of each call, work outside.
+- Level totals equal: multiply by the depth. Shrinking: root. Growing: leaves.
+- Master theorem: compare `k` with `log_b a`.
+- `T(n-1) + n` is O(n^2). `2T(n-1) + 1` is O(2^n).
+- `T(√n) + 1` is O(log log n).
+
+Now try the [recurrence relation previous year questions](/pyq/practice/algorithms/recurrences). For each one, name the method before you start calculating.

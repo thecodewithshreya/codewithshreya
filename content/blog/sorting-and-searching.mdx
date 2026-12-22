@@ -1,0 +1,303 @@
+# Sorting algorithms for GATE: quicksort, lower bounds and solved questions
+
+Here is a list that is already sorted: `1 2 3 4 5`. Which finishes first, insertion sort or quicksort?
+
+Insertion sort, easily. It takes O(n) here. Quicksort that always picks the last item as its pivot takes O(n^2) on exactly this input, its worst possible case.
+
+There is no best sorting algorithm, only one that suits the input. This note runs the same array, `[5, 2, 4, 7, 1, 3]`, through the main methods so that you can see what each one is good at.
+
+## Insertion sort: good when the list is almost sorted
+
+Take each item and slide it left until it sits in the right place.
+
+<table>
+  <thead>
+    <tr>
+      <th>After inserting</th>
+      <th>Array</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>2</td>
+      <td>`2 5 4 7 1 3`</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>`2 4 5 7 1 3`</td>
+    </tr>
+    <tr>
+      <td>7</td>
+      <td>`2 4 5 7 1 3`</td>
+    </tr>
+    <tr>
+      <td>1</td>
+      <td>`1 2 4 5 7 3`</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>`1 2 3 4 5 7`</td>
+    </tr>
+  </tbody>
+</table>
+
+Each one-place move fixes exactly one inversion, a pair in the wrong order. This array has 9 inversions, so there are 9 moves. The running time is therefore **O(n + number of inversions)**:
+
+- already sorted: O(n)
+- reverse order: O(n^2)
+- every item at most `k` places from its final position: O(nk)
+
+## Selection sort: few swaps
+
+Selection sort finds the smallest remaining item and swaps it into place. It always makes `n(n-1)/2` comparisons, even on sorted input, but never more than **n - 1 swaps**. That makes it useful when moving an item is expensive.
+
+## Quicksort: the work is in dividing
+
+Choose a pivot, move the smaller items to its left and the larger ones to its right, then sort each side.
+
+```c
+int partition(int a[], int l, int r) {
+    int pivot = a[r], i = l - 1;
+    for (int j = l; j < r; j++)
+        if (a[j] <= pivot) {
+            i++;
+            int t = a[i]; a[i] = a[j]; a[j] = t;
+        }
+    int t = a[i + 1]; a[i + 1] = a[r]; a[r] = t;
+    return i + 1;
+}
+```
+
+`i` marks the end of the "small" part. For `[5, 2, 4, 7, 1, 3]` the pivot is 3:
+
+<table>
+  <thead>
+    <tr>
+      <th>Item checked</th>
+      <th>Smaller than 3?</th>
+      <th>Array</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>5</td>
+      <td>no</td>
+      <td>`5 2 4 7 1 3`</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>yes, swap with 5</td>
+      <td>`2 5 4 7 1 3`</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>no</td>
+      <td>`2 5 4 7 1 3`</td>
+    </tr>
+    <tr>
+      <td>7</td>
+      <td>no</td>
+      <td>`2 5 4 7 1 3`</td>
+    </tr>
+    <tr>
+      <td>1</td>
+      <td>yes, swap with 5</td>
+      <td>`2 1 4 7 5 3`</td>
+    </tr>
+    <tr>
+      <td>end</td>
+      <td>put the pivot in place</td>
+      <td>`2 1 3 7 5 4`</td>
+    </tr>
+  </tbody>
+</table>
+
+![Partitioning 5 2 4 7 1 3 around the pivot 3 gives 2 1, then 3 in its final place, then 7 5 4](/blog/dsa/quicksort-partition.svg)
+
+The pivot 3 is now in its **final position**. That gives a neat question type: after one partition, which items could have been the pivot? Every item with only smaller values on its left and only larger values on its right.
+
+**Running time.** It depends on how evenly the pivot splits the array:
+
+- Even split: `T(n) = 2T(n/2) + n`, which is O(n log n).
+- A fixed ratio such as 1 to 9: still O(n log n), with a larger constant.
+- One side always empty: `T(n) = T(n-1) + n`, which is O(n^2).
+
+A random pivot makes the bad case very unlikely for any input, but it does not remove it. If you could find the exact median in O(n) time and use it as the pivot, the worst case would become O(n log n).
+
+<ArticleQuiz
+  question="Which input gives the worst case for quicksort that always uses the last item as pivot?"
+  options={["A random array", "An array that is already sorted", "An array whose last item is the median", "No input, it is always O(n log n)"]}
+  answer="An array that is already sorted"
+/>
+
+## The comparison table
+
+<table>
+  <thead>
+    <tr>
+      <th>Algorithm</th>
+      <th>Best</th>
+      <th>Average</th>
+      <th>Worst</th>
+      <th>Extra space</th>
+      <th>Stable</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Bubble (stops early)</td>
+      <td>`n`</td>
+      <td>`n^2`</td>
+      <td>`n^2`</td>
+      <td>`1`</td>
+      <td>yes</td>
+    </tr>
+    <tr>
+      <td>Insertion</td>
+      <td>`n`</td>
+      <td>`n^2`</td>
+      <td>`n^2`</td>
+      <td>`1`</td>
+      <td>yes</td>
+    </tr>
+    <tr>
+      <td>Selection</td>
+      <td>`n^2`</td>
+      <td>`n^2`</td>
+      <td>`n^2`</td>
+      <td>`1`</td>
+      <td>no</td>
+    </tr>
+    <tr>
+      <td>Merge</td>
+      <td>`n log n`</td>
+      <td>`n log n`</td>
+      <td>`n log n`</td>
+      <td>`n`</td>
+      <td>yes</td>
+    </tr>
+    <tr>
+      <td>Quick</td>
+      <td>`n log n`</td>
+      <td>`n log n`</td>
+      <td>`n^2`</td>
+      <td>`log n` average</td>
+      <td>no</td>
+    </tr>
+    <tr>
+      <td>Heap</td>
+      <td>`n log n`</td>
+      <td>`n log n`</td>
+      <td>`n log n`</td>
+      <td>`1`</td>
+      <td>no</td>
+    </tr>
+  </tbody>
+</table>
+
+A sort is **stable** if equal items keep their original order. It matters when you sort by one column and then by another. Sort students by name, then sort by marks with a stable method, and students with equal marks stay in name order.
+
+## Why no comparison sort beats n log n
+
+A comparison sort learns about the input only by asking "is this item smaller than that one?" Each answer is yes or no, so `c` questions can separate at most `2^c` cases. There are `n!` possible input orders, and every one needs a different rearrangement:
+
+```text
+2^c ≥ n!    →    c ≥ log2(n!)    →    c grows like n log n
+```
+
+You can use this for small numbers too:
+
+<table>
+  <thead>
+    <tr>
+      <th>Items</th>
+      <th>`n!`</th>
+      <th>Lower bound on worst-case comparisons</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>3</td>
+      <td>6</td>
+      <td>3</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>24</td>
+      <td>5</td>
+    </tr>
+    <tr>
+      <td>5</td>
+      <td>120</td>
+      <td>7</td>
+    </tr>
+  </tbody>
+</table>
+
+**Solved question.** Can some method always sort 4 items with 4 comparisons? No. Four yes or no answers separate only 16 cases, and there are 24 orders.
+
+## Sorting without comparisons
+
+The limit applies only to sorts that compare. If you know something about the keys, you can go faster.
+
+**Counting sort** counts how often each value appears. For `n` keys between 0 and `k` it takes **O(n + k)** time and space. It is excellent for exam marks from 0 to 100, and useless when keys can be as large as `n^3`.
+
+**Radix sort** sorts by the last digit, then the next digit, and so on, using a stable sort each time. With `d` digits in base `b` it takes **O(d(n + b))**.
+
+**Solved question.** Sort `n` integers in the range 0 to `n^3 - 1` in linear time. Write them in base `n`. Each number then has 3 digits, so radix sort takes O(3(n + n)) = **O(n)**.
+
+If the digit sort were not stable, radix sort would fail, because each pass would destroy the order made by the pass before it.
+
+## Searching: what sorting buys you
+
+<table>
+  <thead>
+    <tr>
+      <th>Data</th>
+      <th>Search method</th>
+      <th>Worst case</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Unsorted array</td>
+      <td>linear search</td>
+      <td>O(n)</td>
+    </tr>
+    <tr>
+      <td>Sorted array</td>
+      <td>binary search</td>
+      <td>O(log n)</td>
+    </tr>
+    <tr>
+      <td>Hash table</td>
+      <td>hashing</td>
+      <td>O(1) average, O(n) worst</td>
+    </tr>
+  </tbody>
+</table>
+
+Sorting costs O(n log n), so it is a poor deal for one search. For many searches on data that does not change, you pay once and gain every time.
+
+## Mistakes that cost marks
+
+- **Saying quicksort's worst case is O(n log n).** That is the average.
+- **Saying a random pivot removes the worst case.** It only makes it unlikely.
+- **Applying the n log n limit to counting or radix sort.** They do not sort by comparing.
+- **Calling counting sort O(n) without a condition.** It is O(n + k), so `k` must be O(n).
+
+<ArticleQuiz
+  question="After one quicksort partition the array is 2 1 5 9 7 8. Which item could have been the pivot?"
+  options={["2", "5", "7", "9"]}
+  answer="5"
+/>
+
+## Quick revision
+
+- Insertion sort: O(n + inversions). Best for nearly sorted data.
+- Selection sort: at most `n - 1` swaps.
+- Quicksort: O(n log n) average, O(n^2) worst. The pivot lands in its final place.
+- Comparison sorts need at least `log2(n!)` comparisons in the worst case.
+- Counting sort O(n + k). Radix sort needs a stable digit sort.
+
+Now solve the [sorting and searching previous year questions](/pyq/practice/algorithms/sorting-and-searching). Before that, partition `[4, 6, 2, 5, 1, 3]` by hand with 3 as the pivot.

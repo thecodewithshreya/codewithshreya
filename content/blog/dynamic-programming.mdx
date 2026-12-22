@@ -1,0 +1,308 @@
+# Dynamic programming for GATE: LCS, knapsack, matrix chain and solved questions
+
+This function finds a Fibonacci number:
+
+```c
+int fib(int n) {
+    if (n < 2) return n;
+    return fib(n - 1) + fib(n - 2);
+}
+```
+
+Calling `fib(30)` runs the function 2,692,537 times. Yet there are only 31 different questions in the whole computation: `fib(0)` to `fib(30)`. Everything else is the same work done again.
+
+**Dynamic programming** (DP) means solving each different question once and keeping the answer. This note applies that idea to the three problems GATE asks about most, filling in each table by hand.
+
+## When can you use it?
+
+Two properties are needed:
+
+1. **Overlapping subproblems.** The same small problem comes up many times. Merge sort does not have this, because its halves are always different.
+2. **Optimal substructure.** The best answer is built from the best answers to smaller problems.
+
+There are two ways to write it. **Memoization** keeps the recursion and stores each result the first time. **Tabulation** fills a table from the smallest problem upwards. Both usually have the same time complexity.
+
+```c
+int fib(int n) {
+    int a = 0, b = 1;
+    while (n-- > 0) { int c = a + b; a = b; b = c; }
+    return a;
+}
+```
+
+This takes O(n) time. It needs only the last two values, so it uses O(1) space.
+
+**The running time of a DP is almost always:**
+
+```text
+(number of table cells) × (work to fill one cell)
+```
+
+## A recipe for any DP question
+
+1. Say in words what one table cell means.
+2. Write the choice you have at that cell. This gives the recurrence.
+3. Fill in the base cases.
+4. Choose an order in which every needed cell is ready.
+
+Step 1 is the hard one. Once the meaning is clear, the recurrence usually follows.
+
+## Longest common subsequence
+
+A **subsequence** keeps the order of the letters but may skip some. What is the longest subsequence shared by `ABCB` and `BDCB`?
+
+**Meaning.** `L[i][j]` is the answer for the first `i` letters of the first word and the first `j` letters of the second.
+
+**Choice.** Look at the last letter of each part:
+
+- If they match, use them both: `L[i][j] = L[i-1][j-1] + 1`.
+- If they differ, drop one of them: `L[i][j] = max(L[i-1][j], L[i][j-1])`.
+
+**Base case.** An empty word shares nothing, so the first row and column are 0.
+
+![LCS table for ABCB and BDCB, ending in 3, with the matching cells for B, C and B marked](/blog/dsa/lcs-table.svg)
+
+The last cell gives **3**. To find the letters, walk back from that cell. When the letters match, record the letter and move diagonally. Otherwise move to the larger neighbour. That gives **BCB**.
+
+The table has `m × n` cells with constant work in each, so LCS takes **O(mn)** time. If you need only the length, two rows are enough.
+
+A **substring** has no gaps, so its rule is different: when the letters differ, the cell becomes 0, and the answer is the largest cell in the table.
+
+## 0/1 knapsack
+
+A bag holds 5 kg. Each item is taken whole or left behind.
+
+<table>
+  <thead>
+    <tr>
+      <th>Item</th>
+      <th>Weight</th>
+      <th>Value</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1</td>
+      <td>1</td>
+      <td>6</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>2</td>
+      <td>10</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>3</td>
+      <td>12</td>
+    </tr>
+  </tbody>
+</table>
+
+**Meaning.** `K[i][w]` is the best value using only the first `i` items in a bag of capacity `w`.
+
+**Choice.** Leave item `i`, or take it if it fits:
+
+```text
+K[i][w] = max( K[i-1][w],  value[i] + K[i-1][w - weight[i]] )
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Items allowed</th>
+      <th>w=0</th>
+      <th>w=1</th>
+      <th>w=2</th>
+      <th>w=3</th>
+      <th>w=4</th>
+      <th>w=5</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>none</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <td>1</td>
+      <td>0</td>
+      <td>6</td>
+      <td>6</td>
+      <td>6</td>
+      <td>6</td>
+      <td>6</td>
+    </tr>
+    <tr>
+      <td>1, 2</td>
+      <td>0</td>
+      <td>6</td>
+      <td>10</td>
+      <td>16</td>
+      <td>16</td>
+      <td>16</td>
+    </tr>
+    <tr>
+      <td>1, 2, 3</td>
+      <td>0</td>
+      <td>6</td>
+      <td>10</td>
+      <td>16</td>
+      <td>18</td>
+      <td>**22**</td>
+    </tr>
+  </tbody>
+</table>
+
+The last cell compares two options. Leaving item 3 gives 16. Taking it gives 12 plus the best for the remaining 2 kg, which is 10. So the answer is **22**, from items 2 and 3.
+
+Value per kg would mislead you here. Item 1 has the best ratio, and it is not in the answer.
+
+**Is O(nW) polynomial?** Not in the usual sense. The number `W` takes only about `log2 W` bits to write, so the time is exponential in the length of the input. This is called **pseudo-polynomial** time.
+
+<ArticleQuiz
+  question="In the knapsack table above, why is K[3][4] equal to 18?"
+  options={["Items 1 and 3 together weigh 4 kg and are worth 18", "Items 2 and 3 together weigh 4 kg", "All three items fit", "Item 3 is taken twice"]}
+  answer="Items 1 and 3 together weigh 4 kg and are worth 18"
+/>
+
+## Matrix chain multiplication
+
+Matrix multiplication is associative, so `(AB)C` and `A(BC)` give the same matrix. The amount of work can be very different. Multiplying a `p × q` matrix by a `q × r` matrix takes `p × q × r` scalar multiplications.
+
+Find the cheapest order for these four matrices:
+
+```text
+A1: 10 × 20    A2: 20 × 5    A3: 5 × 30    A4: 30 × 10
+dimensions p = [10, 20, 5, 30, 10]
+```
+
+**Meaning.** `M[i][j]` is the smallest cost of multiplying `Ai` to `Aj`.
+
+**Choice.** Pick the place `k` where the last multiplication splits the chain:
+
+```text
+M[i][j] = min over k of  M[i][k] + M[k+1][j] + p[i-1] × p[k] × p[j]
+```
+
+Fill in the table by chain length:
+
+<table>
+  <thead>
+    <tr>
+      <th>Length</th>
+      <th>Chain</th>
+      <th>Cost</th>
+      <th>Best split</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>2</td>
+      <td>`A1 A2`</td>
+      <td>1000</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>`A2 A3`</td>
+      <td>3000</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>`A3 A4`</td>
+      <td>1500</td>
+      <td></td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>`A1 A2 A3`</td>
+      <td>2500</td>
+      <td>after `A2`</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>`A2 A3 A4`</td>
+      <td>2500</td>
+      <td>after `A2`</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>`A1 A2 A3 A4`</td>
+      <td>3000</td>
+      <td>after `A2`</td>
+    </tr>
+  </tbody>
+</table>
+
+Check the last row by splitting after `A2`:
+
+```text
+1000 + 1500 + 10 × 5 × 10 = 3000
+```
+
+The best order is **(A1 A2)(A3 A4)** with **3000** multiplications. The split keeps the small dimension 5 at the join, which is a good first guess in general.
+
+There are about `n²/2` cells, and each tries up to `n` splits, so the time is **O(n³)** and the space is O(n²).
+
+<ArticleQuiz
+  question="A is 2 × 10, B is 10 × 5 and C is 5 × 4. What is the smallest number of scalar multiplications for ABC?"
+  options={["100", "140", "200", "280"]}
+  answer="140"
+/>
+
+## Common DP running times
+
+<table>
+  <thead>
+    <tr>
+      <th>Problem</th>
+      <th>Time</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Fibonacci</td>
+      <td>O(n)</td>
+    </tr>
+    <tr>
+      <td>Longest common subsequence</td>
+      <td>O(mn)</td>
+    </tr>
+    <tr>
+      <td>0/1 knapsack</td>
+      <td>O(nW)</td>
+    </tr>
+    <tr>
+      <td>Matrix chain multiplication</td>
+      <td>O(n³)</td>
+    </tr>
+    <tr>
+      <td>Floyd-Warshall, all shortest paths</td>
+      <td>O(V³)</td>
+    </tr>
+  </tbody>
+</table>
+
+## Mistakes that cost marks
+
+- **Reading the wrong row in 0/1 knapsack.** When you take item `i`, use row `i-1`, or the item could be taken twice.
+- **Mixing up subsequence and substring.** Only a subsequence may skip letters.
+- **Forgetting the cost of the last multiplication** in matrix chain.
+- **Using DP without overlapping subproblems.** It then gives no benefit.
+
+## Quick revision
+
+- DP solves each different subproblem once and stores it.
+- Time = cells × work per cell.
+- LCS: match, move diagonally and add 1. Otherwise take the larger neighbour.
+- 0/1 knapsack: leave it or take it. O(nW) is pseudo-polynomial.
+- Matrix chain: try every last split. O(n³).
+
+Now solve the [dynamic programming previous year questions](/pyq/practice/algorithms/dynamic-programming). For each one, write the meaning of a single cell before you write any formula.
