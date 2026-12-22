@@ -1,0 +1,246 @@
+# File systems and disk scheduling for GATE: inodes, SSTF, SCAN and solved questions
+
+A disk head is at cylinder 50, and seven requests are waiting. Serve them in order of arrival, and the head travels 642 cylinders. Serve the nearest one each time, and it travels only 208.
+
+Moving the head is one of the slowest things a computer does, so the order is worth thinking about. This note covers the two calculations GATE likes here: how far the head moves, and how large a file can be.
+
+## Where the time goes
+
+A hard disk has spinning platters. Each surface is divided into circular **tracks**, and each track into **sectors**. Tracks at the same distance from the centre form a **cylinder**.
+
+Reading a sector takes three steps:
+
+```text
+seek time          move the head to the right cylinder
+rotational delay   wait for the sector to come round
+transfer time      read it
+```
+
+On average, the rotational delay is **half a rotation**.
+
+**Solved question.** A disk spins at 7200 rotations per minute, has an average seek time of 4 ms, and has 400 sectors on each track. How long does it take to read one random sector?
+
+- One rotation takes 60,000 / 7200 = 8.33 ms.
+- The average rotational delay is half of that, 4.17 ms.
+- The transfer takes 8.33 / 400 = 0.02 ms.
+- The total is 4 + 4.17 + 0.02 = **8.19 ms**.
+
+Almost all of it is waiting. That is why reading neighbouring sectors together is so much faster than reading scattered ones.
+
+## Disk scheduling
+
+The cylinders are numbered 0 to 199. The head is at **50** and moving towards larger numbers. The requests arrive in this order:
+
+```text
+82  170  43  140  24  16  190
+```
+
+**FCFS** serves them as they arrive. The distances are 32 + 88 + 127 + 97 + 116 + 8 + 174 = **642**.
+
+**SSTF** (shortest seek time first) always goes to the nearest request. The order is 43, 24, 16, 82, 140, 170, 190:
+
+```text
+(50 - 16) + (190 - 16) = 34 + 174 = 208
+```
+
+It can starve a request that is far away while near ones keep arriving.
+
+**SCAN** moves in one direction to the **end of the disk**, then turns round. It goes up to 199 and back down to 16:
+
+```text
+(199 - 50) + (199 - 16) = 149 + 183 = 332
+```
+
+**LOOK** is like SCAN, but turns at the **last request**, not at the end:
+
+```text
+(190 - 50) + (190 - 16) = 140 + 174 = 314
+```
+
+**C-SCAN** goes up to the end, jumps back to 0, and serves the rest while moving up again. If you count the jump:
+
+```text
+149 + 199 + 43 = 391
+```
+
+**C-LOOK** goes up to 190, jumps to the lowest request, 16, and continues up to 43:
+
+```text
+140 + 174 + 27 = 341
+```
+
+![Head movement for SSTF and LOOK from cylinder 50](/blog/os/disk-head.svg)
+
+<table>
+  <thead>
+    <tr>
+      <th>Method</th>
+      <th>Head movement</th>
+      <th>Remember</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>FCFS</td>
+      <td>642</td>
+      <td>fair, often slow</td>
+    </tr>
+    <tr>
+      <td>SSTF</td>
+      <td>208</td>
+      <td>can starve far requests</td>
+    </tr>
+    <tr>
+      <td>SCAN</td>
+      <td>332</td>
+      <td>goes to the end</td>
+    </tr>
+    <tr>
+      <td>LOOK</td>
+      <td>314</td>
+      <td>turns at the last request</td>
+    </tr>
+    <tr>
+      <td>C-SCAN</td>
+      <td>391</td>
+      <td>one direction, goes to the end</td>
+    </tr>
+    <tr>
+      <td>C-LOOK</td>
+      <td>341</td>
+      <td>one direction, stops at the last request</td>
+    </tr>
+  </tbody>
+</table>
+
+So why use C-SCAN if it moves the head more? It gives more even waiting times. With SCAN, a cylinder near the middle is visited at regular intervals, while one near an end may be visited twice quickly and then not for a long time.
+
+You don't need to add every step. The head moves in long straight runs, so find the **turning points** and add the distances between them.
+
+<ArticleQuiz
+  question="The head is at 100. The requests are 90, 120, 95 and 150. What is the total head movement with SSTF?"
+  options={["60", "70", "80", "100"]}
+  answer="70"
+/>
+
+## Where are the blocks of a file?
+
+A file is stored in fixed-size blocks. There are three basic ways to keep track of them.
+
+<table>
+  <thead>
+    <tr>
+      <th>Method</th>
+      <th>How it works</th>
+      <th>Direct access to block n</th>
+      <th>External fragmentation</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Contiguous</td>
+      <td>blocks side by side</td>
+      <td>fast</td>
+      <td>yes</td>
+    </tr>
+    <tr>
+      <td>Linked</td>
+      <td>each block points to the next</td>
+      <td>slow, follow n links</td>
+      <td>no</td>
+    </tr>
+    <tr>
+      <td>Indexed</td>
+      <td>one index block lists them all</td>
+      <td>fast</td>
+      <td>no</td>
+    </tr>
+  </tbody>
+</table>
+
+The **FAT** system is a version of linked allocation. It keeps all the links in one table, which can be held in memory, so following them does not need a disk read each time.
+
+## Inodes: how large can a file be?
+
+Unix-style systems use an **inode** for each file. It holds the owner, permissions, size and times, plus pointers to the data blocks. It does **not** hold the file name. The name is in the directory, next to the inode number.
+
+A typical exam inode has 12 direct pointers, one single indirect, one double indirect and one triple indirect. Take 4 KB blocks and 4-byte pointers. One block then holds 4096 / 4 = **1024 pointers**.
+
+<table>
+  <thead>
+    <tr>
+      <th>Pointer</th>
+      <th>Data blocks reached</th>
+      <th>File size covered</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>12 direct</td>
+      <td>12</td>
+      <td>48 KB</td>
+    </tr>
+    <tr>
+      <td>Single indirect</td>
+      <td>1024</td>
+      <td>4 MB</td>
+    </tr>
+    <tr>
+      <td>Double indirect</td>
+      <td>`1024^2`</td>
+      <td>4 GB</td>
+    </tr>
+    <tr>
+      <td>Triple indirect</td>
+      <td>`1024^3`</td>
+      <td>4 TB</td>
+    </tr>
+  </tbody>
+</table>
+
+The largest file is the sum of all four, a little over **4 TB**. The last pointer decides almost everything.
+
+This design suits real files. Small ones need only the direct pointers, so they are quick to reach. Large ones are possible, at the cost of a few more reads.
+
+**Solved question.** The inode is already in memory. How many disk reads are needed to get byte 5,000,000?
+
+- The block number is 5,000,000 / 4096 = 1220, counting from 0.
+- Direct pointers cover blocks 0 to 11. The single indirect covers 12 to 1035.
+- Block 1220 is therefore reached through the **double indirect** pointer.
+- Read the double indirect block, then a single indirect block, then the data: **3 reads**.
+
+<ArticleQuiz
+  question="An inode has 10 direct pointers and 1 single indirect pointer. Blocks are 1 KB and pointers are 4 bytes. What is the largest file size?"
+  options={["11 KB", "256 KB", "266 KB", "1034 KB"]}
+  answer="266 KB"
+/>
+
+## Hard links and symbolic links
+
+A **hard link** is another directory entry with the same inode number. The inode counts its links, and the data is removed only when the count reaches 0 and no process has the file open.
+
+A **symbolic link** is a separate small file that stores a path. If the original is deleted, the link still exists but points to nothing.
+
+## Keeping track of free space
+
+A **bitmap** uses one bit per block. A disk of 1 GB with 4 KB blocks has `2^30 / 2^12 = 2^18` blocks. The bitmap needs `2^18` bits, which is **32 KB**.
+
+A **linked list** of free blocks needs no separate map, but finding many free blocks side by side is harder.
+
+## Mistakes that cost marks
+
+- **Going to the end in LOOK, or turning early in SCAN.** The two are often swapped.
+- **Ignoring the head's direction.** SCAN gives a different answer if it starts downwards.
+- **Forgetting the jump in C-SCAN.** Read whether the question counts it.
+- **Using a full rotation for the average delay.** It is half.
+- **Saying the inode stores the file name.** The directory does.
+
+## Quick revision
+
+- Access time = seek + half a rotation + transfer.
+- SSTF: nearest first, may starve. SCAN: to the end. LOOK: to the last request.
+- Pointers per block = block size / pointer size.
+- Largest file = (direct + single + double + triple) × block size.
+- Hard link: same inode. Symbolic link: stores a path.
+
+Now try the [file system and disk previous year questions](/pyq/practice/operating-systems/file-systems-and-disks). To practise first, repeat LOOK with the head moving down from 50. The total should be 208.

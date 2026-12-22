@@ -29,6 +29,20 @@ const articleLoaders = {
     import("@/content/blog/dynamic-programming.mdx"),
   "graph-algorithms": () =>
     import("@/content/blog/graph-algorithms.mdx"),
+  "processes-and-threads": () =>
+    import("@/content/blog/processes-and-threads.mdx"),
+  "cpu-scheduling": () =>
+    import("@/content/blog/cpu-scheduling.mdx"),
+  "process-synchronization": () =>
+    import("@/content/blog/process-synchronization.mdx"),
+  "deadlock": () =>
+    import("@/content/blog/deadlock.mdx"),
+  "memory-management-and-paging": () =>
+    import("@/content/blog/memory-management-and-paging.mdx"),
+  "virtual-memory": () =>
+    import("@/content/blog/virtual-memory.mdx"),
+  "file-systems-and-disk-scheduling": () =>
+    import("@/content/blog/file-systems-and-disk-scheduling.mdx"),
   "sql-joins-without-confusion": () =>
     import("@/content/blog/sql-joins-without-confusion.mdx"),
   "dotnet-localization-globalization": () =>

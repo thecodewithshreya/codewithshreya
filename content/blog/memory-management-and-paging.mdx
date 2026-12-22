@@ -1,0 +1,216 @@
+# Memory management and paging for GATE: page tables, TLB and solved questions
+
+A machine uses 32-bit addresses and 4 KB pages. Each page table entry takes 4 bytes. How much memory does the page table of **one** process need?
+
+The answer is 4 MB. With 100 processes, that is 400 MB spent on tables before any program stores its own data.
+
+This note explains why page tables exist, how to calculate their size, and how real systems make them smaller and faster.
+
+## The simple way: one block per process
+
+The easiest method gives each process one continuous block of memory. When processes finish, they leave holes. A new process must be put into one of them.
+
+Suppose the free holes are 150, 350, 200 and 500 KB, in that order, and a process needs 180 KB.
+
+<table>
+  <thead>
+    <tr>
+      <th>Method</th>
+      <th>Rule</th>
+      <th>Hole chosen</th>
+      <th>Left over</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>First fit</td>
+      <td>the first one large enough</td>
+      <td>350 KB</td>
+      <td>170 KB</td>
+    </tr>
+    <tr>
+      <td>Best fit</td>
+      <td>the smallest one large enough</td>
+      <td>200 KB</td>
+      <td>20 KB</td>
+    </tr>
+    <tr>
+      <td>Worst fit</td>
+      <td>the largest one</td>
+      <td>500 KB</td>
+      <td>320 KB</td>
+    </tr>
+  </tbody>
+</table>
+
+Best fit sounds ideal, but it tends to leave many tiny holes that nobody can use.
+
+Two kinds of waste have similar names:
+
+- **External fragmentation:** enough memory is free in total, but it is split into small pieces.
+- **Internal fragmentation:** a process is given more than it needs, and the extra part inside its block is unused.
+
+## Paging: cut everything into equal pieces
+
+Paging removes external fragmentation. The process is divided into **pages**, and physical memory into **frames** of the same size. Any page can go into any free frame, so the frames of a process need not be next to each other.
+
+The **page table** of each process records which frame holds each page.
+
+![Paging: the page number is looked up in the page table to get a frame number, and the offset stays the same](/blog/os/paging.svg)
+
+**Translating an address.** Take a page size of 4096 bytes and the logical address 13000:
+
+```text
+page number = 13000 / 4096 = 3      (whole part)
+offset      = 13000 - 3 × 4096 = 712
+```
+
+If the page table says page 3 is in frame 7:
+
+```text
+physical address = 7 × 4096 + 712 = 29384
+```
+
+The offset never changes. Only the page number is replaced.
+
+Paging still has a little internal fragmentation, because the last page is rarely full. A process of 10,000 bytes needs 3 pages, or 12,288 bytes, so 2,288 bytes are wasted.
+
+<ArticleQuiz
+  question="The page size is 4096 bytes. In which page and at which offset is logical address 9000?"
+  options={["Page 2, offset 808", "Page 2, offset 904", "Page 3, offset 808", "Page 1, offset 4904"]}
+  answer="Page 2, offset 808"
+/>
+
+## Page table size
+
+Almost every numerical question uses these four facts:
+
+```text
+offset bits      = log2(page size)
+page number bits = logical address bits - offset bits
+entries          = 2^(page number bits)
+table size       = entries × entry size
+```
+
+For 32-bit addresses, 4 KB pages and 4-byte entries:
+
+- A page of 4 KB is `2^12` bytes, so the offset has **12 bits**.
+- The page number has 32 - 12 = **20 bits**.
+- The table has `2^20` entries of 4 bytes, which is **4 MB**.
+
+Notice what is missing: the size of physical memory. It decides the number of **frame** bits stored in an entry, not the number of entries.
+
+An entry also holds a few extra bits. The **valid** bit says whether the page is in memory. The **dirty** bit says whether it has been changed. **Protection** bits say whether it can be read, written or executed.
+
+## Multilevel paging: don't store what you don't use
+
+Most processes use a small part of their address space, so most of that 4 MB table would be empty. The solution is to divide the page table itself into pages, and keep only the parts that are used.
+
+With 4 KB pages and 4-byte entries, one page holds 1024 entries, which takes 10 bits to index. The 32-bit address is divided like this:
+
+<table>
+  <thead>
+    <tr>
+      <th>Outer table</th>
+      <th>Inner table</th>
+      <th>Offset</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>10 bits</td>
+      <td>10 bits</td>
+      <td>12 bits</td>
+    </tr>
+  </tbody>
+</table>
+
+A process that uses only 3 inner tables needs 1 outer + 3 inner tables = 4 pages, or **16 KB** in place of 4 MB.
+
+The price is time. Each level adds one more memory access to every translation.
+
+An **inverted page table** goes the other way. It has one entry per physical *frame*, shared by all processes. It is small, but finding a page needs a search, usually helped by hashing.
+
+## TLB: remember recent translations
+
+With a one-level table, each access by the program needs two memory accesses: one for the table and one for the data. The **TLB** is a small, fast cache of recent page-to-frame translations.
+
+- **Hit:** search the TLB, then access memory once.
+- **Miss:** search the TLB, read the page table, then access memory.
+
+**Solved question.** The TLB takes 10 ns, memory takes 100 ns, and the hit ratio is 90%. Find the effective access time.
+
+```text
+hit:   10 + 100       = 110 ns
+miss:  10 + 100 + 100 = 210 ns
+
+0.9 × 110 + 0.1 × 210 = 99 + 21 = 120 ns
+```
+
+With a two-level table, a miss costs 10 + 100 + 100 + 100 = 310 ns. The average becomes 0.9 × 110 + 0.1 × 310 = **130 ns**. The extra level adds only 10 ns on average, because the TLB hides it most of the time.
+
+<ArticleQuiz
+  question="The TLB takes 20 ns, memory takes 100 ns, the hit ratio is 80% and the page table has one level. What is the effective access time?"
+  options={["120 ns", "140 ns", "160 ns", "220 ns"]}
+  answer="140 ns"
+/>
+
+## Segmentation: divide by meaning
+
+Paging cuts a program at fixed sizes, without caring what is inside. **Segmentation** divides it into meaningful parts, such as code, stack and data, each with its own length.
+
+A segment table stores a **base** and a **limit** for each segment. For the address (segment, offset):
+
+- If the offset is smaller than the limit, the physical address is base + offset.
+- Otherwise the access is illegal, and the hardware reports an error.
+
+**Example.** Segment 2 has base 4300 and limit 400. The address (2, 53) becomes 4353. The address (2, 400) is illegal, because valid offsets run from 0 to 399.
+
+<table>
+  <thead>
+    <tr>
+      <th></th>
+      <th>Paging</th>
+      <th>Segmentation</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Size of a piece</td>
+      <td>fixed</td>
+      <td>varies</td>
+    </tr>
+    <tr>
+      <td>External fragmentation</td>
+      <td>no</td>
+      <td>yes</td>
+    </tr>
+    <tr>
+      <td>Internal fragmentation</td>
+      <td>yes, in the last page</td>
+      <td>no</td>
+    </tr>
+    <tr>
+      <td>Visible to the programmer</td>
+      <td>no</td>
+      <td>yes</td>
+    </tr>
+  </tbody>
+</table>
+
+## Mistakes that cost marks
+
+- **Using physical memory size to count page table entries.** Use the logical address.
+- **Mixing bits and bytes.** Entry sizes are sometimes given in bits.
+- **Forgetting the TLB time on a miss.** The TLB is searched first in both cases, unless the question says otherwise.
+- **Allowing an offset equal to the limit** in segmentation.
+
+## Quick revision
+
+- Page number = address / page size. Offset = the remainder.
+- Table size = `2^(page number bits)` × entry size.
+- Multilevel paging saves space and adds memory accesses.
+- Effective access time: weigh the hit time and miss time by the hit ratio.
+- Paging: internal fragmentation. Segmentation: external.
+
+Now solve the [memory management previous year questions](/pyq/practice/operating-systems/memory-management). As a warm-up, find the page table size for the machine above with 8 KB pages. It should be half as large.

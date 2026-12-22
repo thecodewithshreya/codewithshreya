@@ -1,0 +1,266 @@
+# CPU scheduling for GATE: Gantt charts, waiting time and solved questions
+
+Four processes need the CPU. Run them in the order they arrive, and they wait 4.5 ms on average. Run exactly the same work in a different order, and the average falls to 2.5 ms.
+
+Nothing was made faster. Only the order changed. That is what a CPU scheduler controls, and GATE asks you to work it out by hand almost every year.
+
+This note uses one set of processes with four algorithms, so you can compare the results directly.
+
+## The processes and the formulas
+
+<table>
+  <thead>
+    <tr>
+      <th>Process</th>
+      <th>Arrival time</th>
+      <th>Burst time</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>P1</td>
+      <td>0</td>
+      <td>6</td>
+    </tr>
+    <tr>
+      <td>P2</td>
+      <td>1</td>
+      <td>3</td>
+    </tr>
+    <tr>
+      <td>P3</td>
+      <td>2</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <td>P4</td>
+      <td>4</td>
+      <td>4</td>
+    </tr>
+  </tbody>
+</table>
+
+The **burst time** is how long the process needs the CPU. All times are in milliseconds.
+
+```text
+turnaround time = completion time - arrival time
+waiting time    = turnaround time - burst time
+response time   = first time on the CPU - arrival time
+```
+
+Work in that order: draw the chart, read the completion times, then calculate. If a waiting time comes out negative, the chart is wrong.
+
+![Gantt charts of the same four processes under FCFS, SJF, SRTF and round robin](/blog/os/gantt-charts.svg)
+
+## First come, first served
+
+FCFS runs processes in order of arrival and never interrupts one.
+
+<table>
+  <thead>
+    <tr>
+      <th>Process</th>
+      <th>Completion</th>
+      <th>Turnaround</th>
+      <th>Waiting</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>P1</td>
+      <td>6</td>
+      <td>6</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <td>P2</td>
+      <td>9</td>
+      <td>8</td>
+      <td>5</td>
+    </tr>
+    <tr>
+      <td>P3</td>
+      <td>10</td>
+      <td>8</td>
+      <td>7</td>
+    </tr>
+    <tr>
+      <td>P4</td>
+      <td>14</td>
+      <td>10</td>
+      <td>6</td>
+    </tr>
+  </tbody>
+</table>
+
+The average waiting time is 18 / 4 = **4.5**.
+
+P3 needs only 1 ms but waits for 7. When short processes are stuck behind a long one, it is called the **convoy effect**.
+
+## Shortest job first
+
+SJF looks at the processes that have **already arrived** and picks the one with the smallest burst. It does not interrupt a running process.
+
+At time 0 only P1 is there, so it runs until 6. Then P2 (3), P3 (1) and P4 (4) are all waiting. The order is P3, P2, P4.
+
+The waiting times are 0 for P1, 6 for P2, 4 for P3 and 6 for P4. The average is 16 / 4 = **4.0**.
+
+## Shortest remaining time first
+
+SRTF is the version of SJF that can interrupt. Whenever a process arrives, compare its burst with the time the running process **still needs**.
+
+- **Time 1:** P2 needs 3, and P1 still needs 5. Switch to P2.
+- **Time 2:** P3 needs 1, and P2 still needs 2. Switch to P3.
+- **Time 3:** P3 is done. P2 needs 2 and P1 needs 5. Run P2.
+- **Time 4:** P4 arrives needing 4. P2 needs only 1 more, so it continues.
+- **Time 5:** P4 needs 4 and P1 needs 5. Run P4 until 9, then P1 until 14.
+
+<table>
+  <thead>
+    <tr>
+      <th>Process</th>
+      <th>Completion</th>
+      <th>Turnaround</th>
+      <th>Waiting</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>P1</td>
+      <td>14</td>
+      <td>14</td>
+      <td>8</td>
+    </tr>
+    <tr>
+      <td>P2</td>
+      <td>5</td>
+      <td>4</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <td>P3</td>
+      <td>3</td>
+      <td>1</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <td>P4</td>
+      <td>9</td>
+      <td>5</td>
+      <td>1</td>
+    </tr>
+  </tbody>
+</table>
+
+The average waiting time is 10 / 4 = **2.5**.
+
+SRTF gives the smallest possible average waiting time for any set of processes. It has two problems. A long process can wait forever if short ones keep arriving, which is called **starvation**. And the real burst time is not known in advance, so an OS can only estimate it.
+
+<ArticleQuiz
+  question="A (arrival 0, burst 5), B (arrival 1, burst 2) and C (arrival 2, burst 1) run under SRTF. What is the waiting time of A?"
+  options={["0", "2", "3", "5"]}
+  answer="3"
+/>
+
+## Round robin
+
+Each process gets a fixed **time quantum** and then goes to the back of the queue. With a quantum of 2:
+
+```text
+P1 | P2 | P3 | P1 | P4 | P2 | P1 | P4
+0    2    4    5    7    9    10   12   14
+```
+
+The queue is where mistakes happen. At time 2, P1 has used its quantum and P3 arrives at the same moment. The usual rule is that **the new arrival joins the queue first**, then the interrupted process. So the queue is P2, P3, P1. Use this rule unless the question says otherwise.
+
+The waiting times are 6, 6, 2 and 6. The average is 20 / 4 = **5.0**.
+
+That is the worst average of the four. So why use it? Look at the response time. Every process first gets the CPU within 0, 1, 2 and 3 ms of arriving, an average of 1.5. With FCFS that average is 4.5. Round robin is fair, and it feels quick to a person at a keyboard.
+
+**Choosing the quantum:**
+
+- Very large: it behaves like FCFS.
+- Very small: most of the time goes to context switches.
+
+## Side by side
+
+<table>
+  <thead>
+    <tr>
+      <th>Algorithm</th>
+      <th>Average waiting time</th>
+      <th>Can interrupt?</th>
+      <th>Starvation possible?</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>FCFS</td>
+      <td>4.5</td>
+      <td>no</td>
+      <td>no</td>
+    </tr>
+    <tr>
+      <td>SJF</td>
+      <td>4.0</td>
+      <td>no</td>
+      <td>yes</td>
+    </tr>
+    <tr>
+      <td>SRTF</td>
+      <td>2.5</td>
+      <td>yes</td>
+      <td>yes</td>
+    </tr>
+    <tr>
+      <td>Round robin, quantum 2</td>
+      <td>5.0</td>
+      <td>yes</td>
+      <td>no</td>
+    </tr>
+  </tbody>
+</table>
+
+The waiting times are for this example only. On other inputs, FCFS and round robin can change places.
+
+## Priority scheduling and HRRN
+
+**Priority scheduling** runs the most important process first. Check the question to see whether a small number means high or low priority. It can starve low-priority processes. The usual cure is **aging**: raise the priority of a process the longer it waits.
+
+**Highest response ratio next** (HRRN) does not interrupt. It picks the process with the largest value of:
+
+```text
+(waiting time + burst time) / burst time
+```
+
+In our example, at time 6 the ratios are:
+
+- P2: (5 + 3) / 3 = 2.67
+- P3: (4 + 1) / 1 = 5
+- P4: (2 + 4) / 4 = 1.5
+
+P3 runs next. Short jobs get a high ratio quickly, and long jobs get one eventually, so nobody starves.
+
+<ArticleQuiz
+  question="Which algorithm can leave a long process waiting forever while short ones keep arriving?"
+  options={["FCFS", "Round robin", "SRTF", "HRRN"]}
+  answer="SRTF"
+/>
+
+## Mistakes that cost marks
+
+- **Forgetting the arrival time.** Turnaround is completion **minus arrival**.
+- **Letting SJF pick a process that has not arrived yet.**
+- **Comparing original bursts in SRTF.** Use the *remaining* time of the running process.
+- **Ignoring idle time.** If nobody has arrived, the CPU waits, and the chart needs a gap.
+- **Ignoring context switch time** when the question gives one.
+
+## Quick revision
+
+- Turnaround = completion - arrival. Waiting = turnaround - burst.
+- FCFS: convoy effect. SJF and SRTF: starvation.
+- SRTF gives the smallest average waiting time.
+- Round robin: new arrivals join the queue before the interrupted process.
+- Aging and HRRN protect long-waiting processes.
+
+Now solve the [CPU scheduling previous year questions](/pyq/practice/operating-systems/cpu-scheduling). To practise first, run the four processes above with a quantum of 3. The average waiting time should be 4.0.

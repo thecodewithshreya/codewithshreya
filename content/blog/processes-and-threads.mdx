@@ -1,0 +1,218 @@
+# Processes and threads for GATE: states, fork() and solved questions
+
+How many times does this program print `hi`?
+
+```c
+int main() {
+    fork();
+    fork();
+    fork();
+    printf("hi\n");
+}
+```
+
+It has one `printf` and no loop, yet it prints **8** times. Each `fork()` creates a copy of the running process, and the copies go on to run the remaining lines too.
+
+To answer questions like this, you need a clear picture of what a process is, what gets copied, and what is shared. This note builds that picture.
+
+## A program is a file, a process is running
+
+A **program** is a set of instructions stored on disk. A **process** is a program in execution. Open the same editor twice and you have one program and two processes.
+
+Each process gets its own memory, divided into four parts:
+
+- **Text:** the machine code
+- **Data:** global and static variables
+- **Heap:** memory from `malloc`, usually drawn growing upwards
+- **Stack:** function calls and local variables, usually drawn growing downwards
+
+The operating system keeps a record for every process, the **process control block** (PCB). It holds the process ID, state, program counter, register values, memory information and open files.
+
+## The life of a process
+
+![Process states: new to ready, ready to running, running back to ready or to waiting, waiting to ready, and running to terminated](/blog/os/process-states.svg)
+
+<table>
+  <thead>
+    <tr>
+      <th>Change</th>
+      <th>Why it happens</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>New to ready</td>
+      <td>the process is admitted</td>
+    </tr>
+    <tr>
+      <td>Ready to running</td>
+      <td>the scheduler picks it</td>
+    </tr>
+    <tr>
+      <td>Running to ready</td>
+      <td>its time is up, or a more urgent process arrives</td>
+    </tr>
+    <tr>
+      <td>Running to waiting</td>
+      <td>it asks for I/O or waits for an event</td>
+    </tr>
+    <tr>
+      <td>Waiting to ready</td>
+      <td>the I/O or event is complete</td>
+    </tr>
+    <tr>
+      <td>Running to terminated</td>
+      <td>it finishes</td>
+    </tr>
+  </tbody>
+</table>
+
+Two arrows are missing on purpose. A process never goes from **waiting straight to running**, because it must be picked from the ready queue again. And it never goes from **ready to waiting**, because only a running process can ask for I/O.
+
+On a machine with `n` CPUs, at most `n` processes can be running at one moment.
+
+## Context switch
+
+When the CPU moves from one process to another, the OS saves the first one's registers and program counter in its PCB and loads the second one's. This is a **context switch**. It is pure overhead, because no useful work happens during it.
+
+Don't confuse it with a **mode switch**, where a process enters the kernel to make a system call and then comes back. A mode switch is cheaper, and the same process may simply continue.
+
+<ArticleQuiz
+  question="A process is waiting for a disk read, and the read finishes. Which state does it enter next?"
+  options={["Running", "Ready", "New", "Terminated"]}
+  answer="Ready"
+/>
+
+## How fork() works
+
+`fork()` creates a child that is a copy of the parent. Both continue from the line **after** the call. The only way to tell them apart is the return value:
+
+- in the parent, it returns the child's process ID, a positive number
+- in the child, it returns 0
+- on failure, it returns -1 to the caller and no child is created
+
+**Counting processes.** If every process runs every call, each `fork()` doubles the count:
+
+```text
+n calls   →   2^n processes in total, 2^n - 1 of them new
+```
+
+Three calls give 8 processes and 7 children. The opening program prints `hi` 8 times.
+
+**Memory is copied, not shared.**
+
+```c
+int x = 5;
+if (fork() == 0) {
+    x = x + 10;
+    printf("child %d\n", x);     /* 15 */
+} else {
+    printf("parent %d\n", x);    /* 5 */
+}
+```
+
+The child changes its own `x`. The parent still has 5. If you print `&x` in both, you may see the same address, because it is a virtual address. Each process maps it to its own physical memory.
+
+**Solved question.** How many processes exist after this line, counting the original?
+
+```c
+fork() && fork();
+```
+
+The parent gets a non-zero value from the first call, so it runs the second one. The first child gets 0, so `&&` stops there and it does not run the second call. The total is the original, the first child and the second child: **3 processes**.
+
+When you see `&&` or `||`, stop using `2^n` and draw a small tree.
+
+## Threads: several workers in one process
+
+A **thread** is one path of execution inside a process. Threads of the same process share most things but need a few of their own.
+
+<table>
+  <thead>
+    <tr>
+      <th>Shared by all threads</th>
+      <th>Separate for each thread</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Code</td>
+      <td>Program counter</td>
+    </tr>
+    <tr>
+      <td>Global data</td>
+      <td>Registers</td>
+    </tr>
+    <tr>
+      <td>Heap</td>
+      <td>Stack</td>
+    </tr>
+    <tr>
+      <td>Open files</td>
+      <td>Thread ID</td>
+    </tr>
+  </tbody>
+</table>
+
+Each thread needs its own stack because each one makes its own function calls.
+
+Creating a thread is cheaper than creating a process, and so is switching between threads of one process, because the memory map stays the same. The price is safety: one thread can damage data that another is using.
+
+**User-level and kernel-level threads**
+
+<table>
+  <thead>
+    <tr>
+      <th></th>
+      <th>User-level</th>
+      <th>Kernel-level</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Managed by</td>
+      <td>a library in the program</td>
+      <td>the OS</td>
+    </tr>
+    <tr>
+      <td>Switching</td>
+      <td>fast, no kernel call</td>
+      <td>slower, needs the kernel</td>
+    </tr>
+    <tr>
+      <td>One thread blocks on I/O</td>
+      <td>the whole process can block</td>
+      <td>other threads continue</td>
+    </tr>
+    <tr>
+      <td>Use several CPUs at once</td>
+      <td>no</td>
+      <td>yes</td>
+    </tr>
+  </tbody>
+</table>
+
+The table describes pure user-level threads, where many of them run on a single kernel thread.
+
+<ArticleQuiz
+  question="Which of these does each thread of a process have for itself?"
+  options={["Heap", "Global variables", "Stack", "Open files"]}
+  answer="Stack"
+/>
+
+## Mistakes that cost marks
+
+- **Moving from waiting to running directly.** The process goes to ready first.
+- **Answering `2^n` when the question asks for children.** The answer is then `2^n - 1`.
+- **Ignoring `&&`, `||` and `if` around `fork()`.** Some processes skip some calls.
+- **Thinking a child's change reaches the parent.** After `fork()`, each has its own copy.
+
+## Quick revision
+
+- Process: a program in execution, described by its PCB.
+- Only the running process can move to waiting.
+- `fork()` returns 0 to the child and the child's ID to the parent.
+- `n` plain forks: `2^n` processes, `2^n - 1` new.
+- Threads share code, data, heap and files, but not stacks or registers.
+
+Now try the [processes and threads previous year questions](/pyq/practice/operating-systems/processes-and-threads). For every `fork()` question, draw the tree before you count.

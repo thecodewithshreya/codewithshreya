@@ -137,6 +137,69 @@ export const articles = [
   },
   {
     category: "Operating Systems",
+    title: "Processes and threads for GATE: states, fork() and solved questions",
+    excerpt:
+      "Process states, context switches, counting processes made by fork(), and what threads share and keep for themselves.",
+    date: "9 min read",
+    color: "from-blue-500/30 to-cyan-500/5",
+    slug: "processes-and-threads",
+  },
+  {
+    category: "Operating Systems",
+    title: "CPU scheduling for GATE: Gantt charts, waiting time and solved questions",
+    excerpt:
+      "FCFS, SJF, SRTF and round robin worked out on the same four processes, with Gantt charts, waiting times, priority and HRRN.",
+    date: "10 min read",
+    color: "from-blue-500/30 to-cyan-500/5",
+    slug: "cpu-scheduling",
+  },
+  {
+    category: "Operating Systems",
+    title: "Process synchronization for GATE: race conditions, semaphores and solved questions",
+    excerpt:
+      "Race conditions, the three critical section rules, Peterson's solution, semaphores and the bounded buffer, with solved questions.",
+    date: "10 min read",
+    color: "from-blue-500/30 to-cyan-500/5",
+    slug: "process-synchronization",
+  },
+  {
+    category: "Operating Systems",
+    title: "Deadlock for GATE: banker's algorithm, resource graphs and solved questions",
+    excerpt:
+      "The four conditions, resource graphs, the smallest safe number of resources, and the banker's algorithm step by step.",
+    date: "10 min read",
+    color: "from-blue-500/30 to-cyan-500/5",
+    slug: "deadlock",
+  },
+  {
+    category: "Operating Systems",
+    title: "Memory management and paging for GATE: page tables, TLB and solved questions",
+    excerpt:
+      "Translate addresses, calculate page table sizes, and find effective access time with a TLB and multilevel paging.",
+    date: "10 min read",
+    color: "from-blue-500/30 to-cyan-500/5",
+    slug: "memory-management-and-paging",
+  },
+  {
+    category: "Operating Systems",
+    title: "Virtual memory for GATE: page faults, page replacement and solved questions",
+    excerpt:
+      "Page faults, FIFO, LRU and optimal replacement on one request list, Belady's anomaly, thrashing and working sets.",
+    date: "10 min read",
+    color: "from-blue-500/30 to-cyan-500/5",
+    slug: "virtual-memory",
+  },
+  {
+    category: "Operating Systems",
+    title: "File systems and disk scheduling for GATE: inodes, SSTF, SCAN and solved questions",
+    excerpt:
+      "Disk access time, SSTF, SCAN, LOOK and their circular versions on one request list, plus inodes and largest file size.",
+    date: "11 min read",
+    color: "from-blue-500/30 to-cyan-500/5",
+    slug: "file-systems-and-disk-scheduling",
+  },
+  {
+    category: "Operating Systems",
     title: "Processes, threads, and concurrency explained",
     excerpt: "Understand how modern operating systems schedule and execute your programs.",
     date: "9 min read",

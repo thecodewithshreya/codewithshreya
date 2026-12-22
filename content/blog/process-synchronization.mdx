@@ -1,0 +1,214 @@
+# Process synchronization for GATE: race conditions, semaphores and solved questions
+
+Two threads each run `count++` once. The counter starts at 0. What is its final value?
+
+The obvious answer is 2, and it is usually right. Sometimes it is 1. The program has no error you can point to on any single line, and it may pass a thousand tests before it fails.
+
+This note explains where the missing 1 goes, and how locks and semaphores prevent it. Then it solves the semaphore questions GATE likes to ask.
+
+## The race inside count++
+
+`count++` looks like one step. The machine typically does three:
+
+```text
+load   R, count
+add    R, 1
+store  count, R
+```
+
+Suppose thread A loads 0 and is interrupted. Thread B loads 0, adds 1 and stores 1. Then A continues with its old value, adds 1, and also stores 1. One update is lost.
+
+<table>
+  <thead>
+    <tr>
+      <th>Step</th>
+      <th>Thread A</th>
+      <th>Thread B</th>
+      <th>`count`</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1</td>
+      <td>load 0</td>
+      <td></td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td></td>
+      <td>load 0</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td></td>
+      <td>store 1</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>store 1</td>
+      <td></td>
+      <td>1</td>
+    </tr>
+  </tbody>
+</table>
+
+When the result depends on the order in which threads happen to run, it is called a **race condition**.
+
+**Solved question.** Two threads each run `count++` three times, starting from 0. What are the smallest and largest possible final values?
+
+The largest is **6**, when nothing is lost. The smallest is **2**, not 1 and not 3. Here is how it happens:
+
+1. A loads 0 and pauses.
+2. B completes two of its increments.
+3. A stores 1, wiping out B's work.
+4. B loads 1 for its last increment and pauses.
+5. A completes its remaining two increments.
+6. B stores 2.
+
+## Critical section: three requirements
+
+The part of the code that uses shared data is the **critical section**. A correct solution must satisfy three conditions:
+
+1. **Mutual exclusion:** only one process is inside at a time.
+2. **Progress:** if nobody is inside, a process that wants to enter is not stopped by one that does not want to.
+3. **Bounded waiting:** there is a limit on how many times others can enter before you.
+
+GATE often shows a two-process solution and asks which conditions it breaks. Test them in this order:
+
+- Can both be inside at once? Then mutual exclusion fails.
+- Can one be blocked while the other is not interested? Then progress fails.
+- Can one enter again and again while the other waits? Then bounded waiting fails.
+
+**Strict alternation** is a good example. The processes use a shared variable `turn` and take turns. Mutual exclusion holds. But if it is your turn and you don't want to enter, the other process is stuck, so **progress fails**.
+
+## Peterson's solution
+
+For two processes, numbered 0 and 1:
+
+```c
+flag[i] = true;                      /* I want to enter */
+turn = j;                            /* but you may go first */
+while (flag[j] && turn == j)
+    ;                                /* wait */
+
+/* critical section */
+
+flag[i] = false;
+```
+
+If both want to enter, `turn` can hold only one value, so exactly one of them waits. It satisfies **all three** conditions.
+
+The order of the first two lines matters. If you set `turn` before `flag`, both can end up inside. Modern processors may also reorder these steps, so real programs use the hardware instructions below.
+
+## Help from the hardware
+
+`TestAndSet` reads a value and sets it to true in one step that cannot be interrupted.
+
+```c
+while (TestAndSet(&lock))
+    ;                    /* spin until it was false */
+/* critical section */
+lock = false;
+```
+
+It gives mutual exclusion and progress. The simple version does **not** give bounded waiting, because the same process can win every time.
+
+Waiting in a loop like this is **busy waiting**, and it wastes CPU time.
+
+## Semaphores
+
+A **semaphore** is an integer that you change only with two atomic operations:
+
+- `wait(S)`, also called `P`: subtract 1. If the result is negative, block.
+- `signal(S)`, also called `V`: add 1. If somebody is blocked, wake one.
+
+With this definition, a negative value tells you how many processes are blocked.
+
+**Solved question.** A counting semaphore starts at 7. Then 20 `P` operations and 15 `V` operations are done. What is its value?
+
+```text
+7 - 20 + 15 = 2
+```
+
+A **binary semaphore**, starting at 1, protects a critical section. A **counting semaphore**, starting at `n`, protects `n` copies of a resource.
+
+A semaphore can also force an **order**. To make sure `A` in one process runs before `B` in another, start `S` at 0. Write `A; signal(S);` in the first and `wait(S); B;` in the second.
+
+<ArticleQuiz
+  question="A counting semaphore starts at 5. After 12 P operations and 4 V operations, how many processes are blocked?"
+  options={["0", "3", "7", "12"]}
+  answer="3"
+/>
+
+## The bounded buffer
+
+A producer puts items into a buffer with `N` places, and a consumer takes them out.
+
+```c
+semaphore mutex = 1;    /* protects the buffer */
+semaphore empty = N;    /* free places */
+semaphore full  = 0;    /* items ready */
+```
+
+<table>
+  <thead>
+    <tr>
+      <th>Producer</th>
+      <th>Consumer</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>`wait(empty)`</td>
+      <td>`wait(full)`</td>
+    </tr>
+    <tr>
+      <td>`wait(mutex)`</td>
+      <td>`wait(mutex)`</td>
+    </tr>
+    <tr>
+      <td>add an item</td>
+      <td>remove an item</td>
+    </tr>
+    <tr>
+      <td>`signal(mutex)`</td>
+      <td>`signal(mutex)`</td>
+    </tr>
+    <tr>
+      <td>`signal(full)`</td>
+      <td>`signal(empty)`</td>
+    </tr>
+  </tbody>
+</table>
+
+![Bounded buffer: the producer waits on empty and signals full, and the consumer waits on full and signals empty](/blog/os/bounded-buffer.svg)
+
+**What if you swap the first two lines of the producer?** Suppose the buffer is full. The producer takes `mutex` and then blocks on `empty`. The consumer now needs `mutex` to remove an item, but the producer holds it. Both wait forever, which is a **deadlock**.
+
+Swapping the two `signal` lines is harmless, because a signal never blocks.
+
+## Mistakes that cost marks
+
+- **Answering 3 for the smallest count above.** Follow the loads and stores, not whole increments.
+- **Mixing up progress and bounded waiting.** Progress is about someone being able to enter. Bounded waiting is about *you* getting in eventually.
+- **Taking `mutex` before `empty` or `full`.** That can cause a deadlock.
+- **Starting an ordering semaphore at 1.** It must be 0.
+
+<ArticleQuiz
+  question="Two processes strictly take turns using a shared variable turn. Which requirement is broken?"
+  options={["Mutual exclusion", "Progress", "None", "All three"]}
+  answer="Progress"
+/>
+
+## Quick revision
+
+- `count++` is load, add, store, so updates can be lost.
+- Critical section: mutual exclusion, progress, bounded waiting.
+- Peterson's solution satisfies all three, for two processes.
+- Final semaphore value = start - P operations + V operations.
+- In the bounded buffer, wait on `empty` or `full` before `mutex`.
+
+Next, solve the [process synchronization previous year questions](/pyq/practice/operating-systems/synchronization). For each one, write out the steps in a table with one column per process.

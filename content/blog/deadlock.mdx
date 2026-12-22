@@ -1,0 +1,216 @@
+# Deadlock for GATE: banker's algorithm, resource graphs and solved questions
+
+Four processes share some printers. Each needs 3 printers at the same time to do its job, and asks for them one by one. How many printers guarantee that they never get stuck?
+
+You don't need 12. With **9** printers a deadlock is impossible. With 8 it can happen.
+
+This note shows where 9 comes from, and then works through the banker's algorithm with one set of numbers.
+
+## What a deadlock is
+
+Process A holds the scanner and waits for the printer. Process B holds the printer and waits for the scanner. Neither can continue, and neither will let go. That is a **deadlock**: a set of processes in which each one waits for something held by another in the set.
+
+It can happen only if all four of these are true at the same time:
+
+1. **Mutual exclusion:** a resource can be used by only one process at a time.
+2. **Hold and wait:** a process keeps what it has while asking for more.
+3. **No preemption:** resources cannot be taken away by force.
+4. **Circular wait:** the processes wait for each other in a circle.
+
+Break any one of them, and a deadlock is impossible.
+
+## The counting question
+
+Think about the worst case. Every process holds one less than it needs, so all are stuck. One more resource lets somebody finish and give everything back.
+
+```text
+safe number of resources = sum of (need of each process - 1) + 1
+```
+
+For 4 processes that need 3 each: 4 × 2 + 1 = **9**.
+
+The same idea works backwards. With 10 printers and processes that need 3 each, how many processes are always safe? You need `2n + 1 ≤ 10`, so `n = 4`.
+
+The needs can also differ. If three processes need 2, 3 and 4 units, the answer is 1 + 2 + 3 + 1 = **7**.
+
+<ArticleQuiz
+  question="Three processes each need up to 4 units of one resource. What is the smallest number of units that guarantees no deadlock?"
+  options={["9", "10", "11", "12"]}
+  answer="10"
+/>
+
+## Resource allocation graphs
+
+Draw processes as circles and resources as squares. An arrow from a resource to a process means "is held by". An arrow from a process to a resource means "is waiting for".
+
+![Resource allocation graph: P1 holds R1 and waits for R2, while P2 holds R2 and waits for R1](/blog/os/resource-graph.svg)
+
+- **No cycle:** no deadlock.
+- **Cycle, and every resource has one copy:** deadlock.
+- **Cycle, and some resource has several copies:** maybe. A process outside the cycle could finish and release a copy.
+
+The third case is a favourite trap. With several copies, a cycle is necessary for deadlock but not enough.
+
+## Prevention: break one condition
+
+<table>
+  <thead>
+    <tr>
+      <th>Condition</th>
+      <th>How to break it</th>
+      <th>Cost</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Mutual exclusion</td>
+      <td>share the resource</td>
+      <td>impossible for a printer</td>
+    </tr>
+    <tr>
+      <td>Hold and wait</td>
+      <td>ask for everything at the start</td>
+      <td>resources sit unused, and starvation is possible</td>
+    </tr>
+    <tr>
+      <td>No preemption</td>
+      <td>take resources back</td>
+      <td>works only if the state can be saved</td>
+    </tr>
+    <tr>
+      <td>Circular wait</td>
+      <td>number the resources and always ask in increasing order</td>
+      <td>the order may not suit every program</td>
+    </tr>
+  </tbody>
+</table>
+
+Ordering is the one most used in practice, for example when a program takes several locks.
+
+## Avoidance: the banker's algorithm
+
+Each process says in advance the most it could need. Before giving anything, the system checks that everyone could still finish in some order. Such an order is a **safe sequence**, and a state that has one is **safe**.
+
+There are 6 units of A, 4 of B and 5 of C in total.
+
+<table>
+  <thead>
+    <tr>
+      <th>Process</th>
+      <th>Allocation (A B C)</th>
+      <th>Maximum (A B C)</th>
+      <th>Need (A B C)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>P0</td>
+      <td>1 0 1</td>
+      <td>3 2 2</td>
+      <td>2 2 1</td>
+    </tr>
+    <tr>
+      <td>P1</td>
+      <td>2 1 0</td>
+      <td>3 1 1</td>
+      <td>1 0 1</td>
+    </tr>
+    <tr>
+      <td>P2</td>
+      <td>1 1 1</td>
+      <td>4 3 3</td>
+      <td>3 2 2</td>
+    </tr>
+    <tr>
+      <td>P3</td>
+      <td>0 1 1</td>
+      <td>1 2 2</td>
+      <td>1 1 1</td>
+    </tr>
+  </tbody>
+</table>
+
+**Step 1.** Need = maximum - allocation, as shown in the last column.
+
+**Step 2.** Add up the allocation: 4 3 3. Available = 6 4 5 minus 4 3 3 = **2 1 2**.
+
+**Step 3.** Find a process whose need fits in what is available. Let it finish, and take back its allocation.
+
+<table>
+  <thead>
+    <tr>
+      <th>Process finishes</th>
+      <th>Its need</th>
+      <th>Available before</th>
+      <th>Available after</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>P1</td>
+      <td>1 0 1</td>
+      <td>2 1 2</td>
+      <td>4 2 2</td>
+    </tr>
+    <tr>
+      <td>P0</td>
+      <td>2 2 1</td>
+      <td>4 2 2</td>
+      <td>5 2 3</td>
+    </tr>
+    <tr>
+      <td>P2</td>
+      <td>3 2 2</td>
+      <td>5 2 3</td>
+      <td>6 3 4</td>
+    </tr>
+    <tr>
+      <td>P3</td>
+      <td>1 1 1</td>
+      <td>6 3 4</td>
+      <td>6 4 5</td>
+    </tr>
+  </tbody>
+</table>
+
+Everyone can finish, so the state is **safe**, and one safe sequence is P1, P0, P2, P3. Others exist too. The final row must equal the total, 6 4 5, which is a useful check.
+
+**Solved question.** P0 now asks for 2 units of A. Should the system agree?
+
+The request is within P0's need and within what is available. Pretend to give it:
+
+- Available becomes 0 1 2.
+- P0's need becomes 0 2 1.
+
+Now try to find someone who can finish. P0 needs 2 of B, and only 1 is free. P1, P2 and P3 all need at least 1 of A, and none is free. Nobody can finish, so the state is **unsafe** and P0 must wait.
+
+**Unsafe does not mean deadlocked.** It means a deadlock *could* happen if everyone asked for their maximum. A process might release something early and all would be well. The banker simply refuses to take the risk.
+
+<ArticleQuiz
+  question="Which statement is correct?"
+  options={["Every unsafe state is a deadlock", "Every deadlocked state is unsafe", "A safe state can be deadlocked", "Unsafe and deadlocked mean the same"]}
+  answer="Every deadlocked state is unsafe"
+/>
+
+## Detection and recovery
+
+A system can also let deadlocks happen, and then find and fix them. With one copy of each resource, look for a cycle. With several copies, run a check like the banker's, using the **current requests** in place of the maximum need.
+
+To recover, end one process at a time, or take resources back and restart from an earlier state. Many general-purpose systems do neither for ordinary programs. Deadlocks are rare, so they leave the problem to the user, an approach known as the **ostrich algorithm**.
+
+## Mistakes that cost marks
+
+- **Calling every cycle a deadlock.** That is true only with single copies.
+- **Using the maximum in place of the need** in the safety check.
+- **Forgetting to add the allocation back**, or adding the maximum, when a process finishes.
+- **Treating unsafe as deadlocked.**
+
+## Quick revision
+
+- Four conditions: mutual exclusion, hold and wait, no preemption, circular wait.
+- Safe resources: sum of (need - 1), plus 1.
+- Need = maximum - allocation. Available = total - allocated.
+- Safe state: some order lets everyone finish.
+- Ordered requests prevent circular wait.
+
+Now try the [deadlock previous year questions](/pyq/practice/operating-systems/deadlock). As practice, check whether P1 can safely be given 1 unit of A and 1 of C in the example above. It can: show the sequence.
