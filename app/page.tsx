@@ -7,9 +7,8 @@ import { Reveal } from "@/components/motion/reveal";
 import { SectionHeading } from "@/components/section-heading";
 import { SubjectCard } from "@/components/subject-cards";
 import { getDailyQuestion } from "@/lib/daily-question";
-import { staticPyqPapers } from "@/lib/pyq";
 import { getSiteContent, subjectsWithContent } from "@/lib/site-content";
-import { subjects, tracks } from "@/lib/subjects";
+import { subjects } from "@/lib/subjects";
 
 const organizationJsonLd = {
   "@context": "https://schema.org",
@@ -18,7 +17,7 @@ const organizationJsonLd = {
   url: "https://codewithshreya.com",
   logo: "https://codewithshreya.com/codewithshreya-logo-final.png",
   description:
-    "Computer science learning platform for GATE CSE preparation and software job interviews: articles, video lectures, quizzes, previous year papers and an online compiler.",
+    "Computer science and programming learning platform: articles, video lectures, quizzes and an online compiler.",
 };
 
 export const dynamic = "force-dynamic";
@@ -35,13 +34,12 @@ export default async function Home() {
     { label: "Articles", value: articles.length },
     { label: "Video lessons", value: videos.length },
     { label: "Quizzes", value: quizzes.length },
-    { label: "GATE papers", value: staticPyqPapers.length },
   ];
   // Four ways to learn, each one click from the home page.
   const paths = [
     { title: "Read", text: "Short, clear articles on every core topic.", href: "/blog", icon: BookOpen, count: `${articles.length} articles` },
     { title: "Watch", text: "Video lectures, subject by subject.", href: "/videos", icon: PlayCircle, count: `${videos.length} videos` },
-    { title: "Practise", text: "Quizzes with explanations and real GATE papers.", href: "/quizzes", icon: PenLine, count: `${quizzes.length} quizzes · ${staticPyqPapers.length} papers` },
+    { title: "Practise", text: "Topic quizzes with an explanation for every answer.", href: "/quizzes", icon: PenLine, count: `${quizzes.length} quizzes` },
     { title: "Code", text: "Run Python, C#, Java, C++ and JavaScript in your browser.", href: "/compiler", icon: Code2, count: "Online compiler" },
   ];
 
@@ -55,26 +53,26 @@ export default async function Home() {
 
       <section className="premium-hero relative overflow-hidden border-b border-line">
         <div className="premium-hero-glow absolute inset-0" />
-        <Reveal className="container-page relative flex flex-col items-center py-20 text-center lg:py-28">
+        <Reveal className="container-page relative flex flex-col items-center py-14 text-center lg:py-16">
           <p className="rounded-full border border-violet-500/30 bg-violet-500/10 px-4 py-1.5 text-xs font-semibold text-violet-300">
-            Free · GATE CSE · Placements
+            Free · Computer science · Programming
           </p>
           <h1 className="mt-6 max-w-3xl text-4xl font-black leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-6xl">
-            Crack GATE and land your{" "}
-            <span className="text-violet-600 dark:text-violet-300">first tech job.</span>
+            Computer science,{" "}
+            <span className="text-violet-600 dark:text-violet-300">explained simply.</span>
           </h1>
           <p className="mt-5 max-w-xl text-base leading-7 text-gray-300">
-            Computer science explained simply, with lectures, quizzes and past papers organised by subject.
+            Clear, practical articles with diagrams and examples, plus video lessons and quizzes to test yourself.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Link href={tracks.gate.href} className="button-primary">
-              Prepare for GATE <ArrowRight size={16} />
+            <Link href="/blog" className="button-primary">
+              Read the blog <ArrowRight size={16} />
             </Link>
-            <Link href={tracks.jobs.href} className="button-secondary">
-              Prepare for jobs
+            <Link href="/topics" className="button-secondary">
+              Browse subjects
             </Link>
           </div>
-          <dl className="mt-12 grid w-full max-w-2xl grid-cols-2 gap-6 sm:grid-cols-4">
+          <dl className="mt-12 grid w-full max-w-xl grid-cols-3 gap-6">
             {stats.map((stat) => (
               <div key={stat.label} className="flex flex-col-reverse">
                 <dt className="text-xs text-gray-400">{stat.label}</dt>
@@ -84,6 +82,24 @@ export default async function Home() {
           </dl>
         </Reveal>
       </section>
+
+      {articles.length ? (
+        <section className="border-b border-line py-16">
+          <div className="container-page">
+            <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+              <SectionHeading eyebrow="From the blog" title="Latest articles" />
+              <Link href="/blog" className="button-secondary shrink-0">
+                All articles <ArrowRight size={16} />
+              </Link>
+            </div>
+            <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {articles.slice(0, 9).map((article) => (
+                <ArticleCard key={article.slug ?? article.title} article={article} />
+              ))}
+            </div>
+          </div>
+        </section>
+      ) : null}
 
       <section className="py-16">
         <div className="container-page">
@@ -117,8 +133,8 @@ export default async function Home() {
           <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
             <SectionHeading
               eyebrow="Core subjects"
-              title="Learn once, use it for GATE and interviews"
-              description="DSA, DBMS, operating systems and computer networks are on the GATE syllabus and come up in almost every technical interview."
+              title="Start with the fundamentals"
+              description="DSA, DBMS, operating systems and computer networks: the topics everything else builds on."
             />
             <Link href="/topics" className="button-secondary shrink-0">
               All subjects <ArrowRight size={16} />
@@ -132,36 +148,18 @@ export default async function Home() {
         </div>
       </section>
 
-      {articles.length ? (
-        <section className="border-t border-line py-16">
-          <div className="container-page">
-            <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
-              <SectionHeading eyebrow="Latest articles" title="Fresh from the blog" />
-              <Link href="/blog" className="button-secondary shrink-0">
-                All articles <ArrowRight size={16} />
-              </Link>
-            </div>
-            <div className="mt-8 grid gap-4 md:grid-cols-3">
-              {articles.slice(0, 3).map((article) => (
-                <ArticleCard key={article.slug ?? article.title} article={article} />
-              ))}
-            </div>
-          </div>
-        </section>
-      ) : null}
-
       <section className="container-page pb-20">
         <div className="card flex flex-col items-center px-6 py-14 text-center">
           <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">Not sure where to start?</h2>
           <p className="mt-4 max-w-lg leading-7 text-gray-400">
-            Pick your goal and follow the path: subjects in order, with a quiz after each one.
+            Read the latest article, or pick a subject and find its articles, videos and quizzes in one place.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Link href={tracks.gate.href} className="button-primary">
-              GATE CSE path <ArrowRight size={16} />
+            <Link href="/blog" className="button-primary">
+              Read the blog <ArrowRight size={16} />
             </Link>
-            <Link href={tracks.jobs.href} className="button-secondary">
-              Job prep path
+            <Link href="/topics" className="button-secondary">
+              Browse subjects
             </Link>
           </div>
         </div>

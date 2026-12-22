@@ -3,9 +3,9 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { SubjectCard } from "@/components/subject-cards";
 import { getSiteContent, subjectsWithContent } from "@/lib/site-content";
-import { subjects, tracks, type Subject, type TrackId } from "@/lib/subjects";
+import { showTracks, subjects, tracks, type Subject, type TrackId } from "@/lib/subjects";
 
-const groups: { title: string; description: string; track?: TrackId; subjects: Subject[] }[] = [
+const trackGroups: { title: string; description: string; track?: TrackId; subjects: Subject[] }[] = [
   {
     title: "Core computer science",
     description: "Needed for both the GATE exam and technical interviews.",
@@ -25,9 +25,12 @@ const groups: { title: string; description: string; track?: TrackId; subjects: S
   },
 ];
 
+// Without tracks, all subjects form one list.
+const groups: typeof trackGroups = showTracks ? trackGroups : [{ title: "All subjects", description: "", subjects }];
+
 export const metadata: Metadata = {
   title: "All subjects",
-  description: "Computer science subjects for GATE CSE and placement preparation, each with articles, videos and quizzes.",
+  description: "Computer science and programming subjects, each with articles, videos and quizzes.",
   alternates: { canonical: "/topics" },
 };
 
@@ -41,8 +44,7 @@ export default async function TopicsPage() {
       <p className="eyebrow">Subjects</p>
       <h1 className="mt-3 text-4xl font-black tracking-tight text-white sm:text-5xl">Pick a subject</h1>
       <p className="mt-4 max-w-2xl text-gray-400">
-        Every subject page brings its articles, video lessons and practice quizzes together. Core CS subjects
-        count for both GATE and interviews.
+        Every subject page brings its articles, video lessons and practice quizzes together.
       </p>
 
       {groups.map((group) => (
@@ -50,7 +52,7 @@ export default async function TopicsPage() {
           <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
             <div>
               <h2 className="text-2xl font-bold sm:text-3xl">{group.title}</h2>
-              <p className="mt-2 text-sm text-gray-400">{group.description}</p>
+              {group.description ? <p className="mt-2 text-sm text-gray-400">{group.description}</p> : null}
             </div>
             {group.track ? (
               <Link
@@ -62,7 +64,10 @@ export default async function TopicsPage() {
             ) : null}
           </div>
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {subjectsWithContent(content, group.subjects).map(({ subject, content: subjectContent }) => (
+            {subjectsWithContent(content, group.subjects)
+              // Subjects without lessons only had GATE papers to offer.
+              .filter(({ content: c }) => showTracks || c.articles.length + c.videos.length + c.quizzes.length > 0)
+              .map(({ subject, content: subjectContent }) => (
               <SubjectCard key={subject.slug} subject={subject} content={subjectContent} />
             ))}
           </div>

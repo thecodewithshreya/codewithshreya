@@ -11,38 +11,14 @@ type NavLink = { href: string; label: string; description?: string };
 type NavGroup = { label: string; links: NavLink[] };
 type NavItem = NavLink | NavGroup;
 
-// "Home" is the logo. GATE and Job prep lead, since they are the two reasons people visit;
-// everything else sits in three small menus so the bar stays short.
+// "Home" is the logo. The blog leads because it is the site's main focus.
+// GATE, Job prep, PYQs and the English module are hidden for now: their pages work by
+// direct link, but nothing in the menus points to them (see showTracks in lib/subjects.ts).
 const items: NavItem[] = [
-  { href: "/gate", label: "GATE" },
-  { href: "/interview-prep", label: "Job prep" },
-  {
-    label: "English",
-    links: [
-      { href: "/english", label: "English dashboard", description: "Vocabulary for SSC, Banking and Railway exams" },
-      { href: "/english/vocabulary", label: "Vocabulary", description: "Words with Hindi meanings and diagrams" },
-      { href: "/english/idioms", label: "Idioms & one word", description: "Idioms, phrases and substitutions" },
-      { href: "/english/daily", label: "Daily vocabulary", description: "Five new words and a daily challenge" },
-      { href: "/english/mock-tests", label: "Mock tests", description: "Timed vocabulary tests" },
-    ],
-  },
-  {
-    label: "Learn",
-    links: [
-      { href: "/topics", label: "Subjects", description: "Everything for one subject in one place" },
-      { href: "/blog", label: "Articles", description: "Clear written explanations" },
-      { href: "/videos", label: "Videos", description: "Lectures and walkthroughs" },
-    ],
-  },
-  {
-    label: "Practice",
-    links: [
-      { href: "/quizzes", label: "Quizzes", description: "Topic quizzes with explanations" },
-      { href: "/pyq/practice", label: "Topic-wise PYQs", description: "GATE questions by chapter, with solutions" },
-      { href: "/pyq", label: "GATE papers", description: "Previous year question papers" },
-      { href: "/interview-prep/mock-interview", label: "AI mock interview", description: "Answer questions, get scored feedback" },
-    ],
-  },
+  { href: "/blog", label: "Blog" },
+  { href: "/topics", label: "Subjects" },
+  { href: "/videos", label: "Videos" },
+  { href: "/quizzes", label: "Quizzes" },
   {
     label: "Tools",
     links: [
@@ -54,7 +30,7 @@ const items: NavItem[] = [
 
 const isGroup = (item: NavItem): item is NavGroup => "links" in item;
 
-// A section stays highlighted on its sub-pages, e.g. Learn on /blog/<slug>.
+// A section stays highlighted on its sub-pages, e.g. Blog on /blog/<slug>.
 function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }

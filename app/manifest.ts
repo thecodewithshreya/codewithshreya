@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     id: "/",
     name: "CodeWithShreya",
     short_name: "CodeWithShreya",
-    description: "GATE CSE and interview preparation: articles, quizzes, previous year questions and an online compiler.",
+    description: "Computer science explained simply: articles, videos, quizzes and an online compiler.",
     start_url: "/?source=pwa",
     scope: "/",
     display: "standalone",
@@ -19,10 +19,9 @@ export default function manifest(): MetadataRoute.Manifest {
       { src: "/icons/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
     shortcuts: [
-      { name: "Question of the day", url: "/gate#daily-question-title" },
-      { name: "Topic-wise PYQs", url: "/pyq/practice" },
+      { name: "Question of the day", url: "/#daily-question-title" },
+      { name: "Blog", url: "/blog" },
       { name: "Flashcards", url: "/quizzes" },
-      { name: "AI mock interview", url: "/interview-prep/mock-interview" },
     ],
   };
 }

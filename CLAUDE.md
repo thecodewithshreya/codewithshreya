@@ -43,6 +43,8 @@ Every content type (articles, videos, quizzes, PYQ papers) has two sources:
 
 ### Tracks and subjects
 
+The blog is the main focus: it leads the menu and the home page. GATE, Job prep and PYQs are currently hidden (`showTracks` in `lib/subjects.ts` is false, and their menu, footer and home page links were removed); the pages still work by direct link.
+
 The site serves two audiences: GATE CSE (`/gate`) and job/interview prep (`/interview-prep`). `lib/subjects.ts` defines both tracks and the subject list; each subject names its tracks, the article categories, video subjects (a video's `subject`, else its `topic`) and static quiz slugs that belong to it. `/topics` lists subjects and `/topics/[slug]` is a hub page built by `contentForSubject` over the merged content (`lib/site-content.ts`). A new article category or video subject must be added to a subject; `lib/subjects.test.ts` fails if published content has no subject. The home page and `/gate` show a question of the day (`lib/daily-question.ts`, chosen by India date from the static quiz bank). Social profile URLs live in `lib/social.ts`; empty ones are hidden.
 
 Site search (`/search?q=`, `lib/search.ts`) runs over these merged lists (title/category/excerpt etc., not full article bodies).
@@ -62,6 +64,8 @@ Site search (`/search?q=`, `lib/search.ts`) runs over these merged lists (title/
 Static quizzes (with their questions) live in `lib/quizzes.ts`; `lib/data.ts` derives its quiz summaries from them. Admin quizzes store questions in the `DynamicQuiz.items` JSON column. `/quizzes/[slug]` resolves a static slug first, then a dynamic quiz by id (`getQuizBySlug`). The admin UI edits questions as plain text (`Q:` / `-` / `*` / `>` / `@`), parsed and serialized by `lib/quiz-format.ts`; always read stored JSON through `normalizeQuizItems`.
 
 ### English module (`/english`)
+
+Currently hidden: no navigation links to it, but the pages, APIs and admin manager still work. To bring it back, add its group to `components/navbar.tsx`.
 
 Vocabulary preparation for SSC, Banking, Railway, DSSSB, RCFL and BECIL, all under `lib/english/`, `components/english/`, `app/english/` and `app/api/english/` (+ `app/api/admin/english/`).
 

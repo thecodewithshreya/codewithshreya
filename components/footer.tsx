@@ -5,15 +5,9 @@ import Image from "next/image";
 import { InstallAppButton } from "@/components/pwa";
 import { socialLinks } from "@/lib/social";
 
-const prepLinks = [
-  ["GATE CSE preparation", "/gate"],
-  ["Placement & interview prep", "/interview-prep"],
-  ["All subjects", "/topics"],
-  ["GATE previous papers", "/pyq"],
-];
-
 const productLinks = [
-  ["Articles", "/blog"],
+  ["Blog", "/blog"],
+  ["All Subjects", "/topics"],
   ["Video Lessons", "/videos"],
   ["Online Compiler", "/compiler"],
   ["Practice Quizzes", "/quizzes"],
@@ -28,7 +22,7 @@ const companyLinks = [
 export function Footer() {
   return (
     <footer className="border-t border-line bg-black/20">
-      <div className="container-page grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="container-page grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
         <div className="lg:col-span-2">
           <Link href="/" className="inline-flex items-center gap-2 font-bold">
             <Image
@@ -41,8 +35,8 @@ export function Footer() {
             CodeWith<span className="-ml-2 text-[#6d35c5]">Shreya</span>
           </Link>
           <p className="mt-4 max-w-md text-sm leading-6 text-gray-400">
-            Computer science for GATE CSE aspirants and future software engineers: clear explanations, lectures,
-            practice and real exam papers in one place.
+            Computer science and programming explained simply: clear articles, video lessons, quizzes and an
+            online compiler in one place.
           </p>
           <InstallAppButton className="mt-4" />
           {socialLinks.length ? (
@@ -62,7 +56,6 @@ export function Footer() {
             </div>
           ) : null}
         </div>
-        <FooterColumn title="Prepare" links={prepLinks} />
         <FooterColumn title="Learn" links={productLinks} />
         <FooterColumn title="Site" links={companyLinks} />
       </div>

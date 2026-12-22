@@ -20,7 +20,7 @@ export async function generateMetadata({ searchParams }: SearchPageProps): Promi
   };
 }
 
-const suggestions = ["SQL joins", "subnetting", "C#", "operating systems", "GATE 2024", "graph"];
+const suggestions = ["SQL joins", "subnetting", "C#", "operating systems", "Docker", "graph"];
 
 export default async function SearchPage({ searchParams }: SearchPageProps) {
   const query = readQuery((await searchParams).q);
