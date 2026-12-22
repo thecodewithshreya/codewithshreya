@@ -30,12 +30,6 @@ export default async function Home() {
     subjects.filter((subject) => subject.tracks.length > 1),
   );
   const daily = getDailyQuestion();
-  const stats = [
-    { label: "Articles", value: articles.length },
-    { label: "Video lessons", value: videos.length },
-    { label: "Quizzes", value: quizzes.length },
-    { label: "GATE papers", value: staticPyqPapers.length },
-  ];
   // Four ways to learn, each one click from the home page.
   const paths = [
     { title: "Read", text: "Short, clear articles on every core topic.", href: "/blog", icon: BookOpen, count: `${articles.length} articles` },
@@ -54,29 +48,20 @@ export default async function Home() {
 
       <section className="premium-hero relative overflow-hidden border-b border-line">
         <div className="container-page relative py-14 lg:py-20">
-          <p className="eyebrow">Free · GATE CSE · Placements</p>
-          <h1 className="mt-4 max-w-3xl text-4xl font-bold leading-[1.1] tracking-tight text-white sm:text-5xl lg:text-6xl">
-            Crack GATE and land your first tech job.
+          <h1 className="max-w-3xl text-4xl font-bold leading-[1.1] tracking-tight text-white sm:text-5xl lg:text-6xl">
+            Crack GATE CSE, one subject at a time.
           </h1>
           <p className="mt-5 max-w-xl text-lg leading-8 text-gray-300">
-            Computer science explained simply, with lectures, quizzes and past papers organised by subject.
+            Every core subject explained simply, with video lectures, practice quizzes and previous year papers.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link href={tracks.gate.href} className="button-primary">
               Prepare for GATE <ArrowRight size={16} />
             </Link>
-            <Link href={tracks.jobs.href} className="button-secondary">
-              Prepare for jobs
+            <Link href="/pyq" className="button-secondary">
+              Solve previous papers
             </Link>
           </div>
-          <dl className="mt-12 flex flex-wrap gap-x-10 gap-y-3 border-t border-line pt-6">
-            {stats.map((stat) => (
-              <div key={stat.label} className="flex flex-row-reverse items-baseline gap-2">
-                <dt className="text-sm text-gray-400">{stat.label}</dt>
-                <dd className="text-lg font-semibold tabular-nums text-white">{stat.value}</dd>
-              </div>
-            ))}
-          </dl>
         </div>
       </section>
 
