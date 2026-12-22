@@ -22,7 +22,6 @@ export default function manifest(): MetadataRoute.Manifest {
       { name: "Question of the day", url: "/gate#daily-question-title" },
       { name: "Topic-wise PYQs", url: "/pyq/practice" },
       { name: "Flashcards", url: "/quizzes" },
-      { name: "AI mock interview", url: "/interview-prep/mock-interview" },
     ],
   };
 }

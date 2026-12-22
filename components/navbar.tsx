@@ -30,7 +30,6 @@ const items: NavItem[] = [
       { href: "/quizzes", label: "Quizzes", description: "Topic quizzes with explanations" },
       { href: "/pyq/practice", label: "Topic-wise PYQs", description: "GATE questions by chapter, with solutions" },
       { href: "/pyq", label: "GATE papers", description: "Previous year question papers" },
-      { href: "/interview-prep/mock-interview", label: "AI mock interview", description: "Answer questions, get scored feedback" },
     ],
   },
   {

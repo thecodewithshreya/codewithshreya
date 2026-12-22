@@ -1,5 +1,3 @@
-import type { AiMessage } from "@/lib/ai";
-
 // Request parsing and prompts for the AI features. Kept free of network code
 // so it can be unit tested.
 
@@ -139,79 +137,6 @@ export function compilerPrompt(request: CompilerHelpRequest) {
     request.input ? `Program input (stdin):\n\`\`\`\n${request.input}\n\`\`\`` : "Program input: (empty)",
     `Output or error:\n\`\`\`\n${request.output || "(no output)"}\n\`\`\``,
   ].join("\n\n");
-}
-
-// ---------- Mock interview ----------
-
-export const interviewTopics = [
-  { id: "dsa", label: "Data structures & algorithms" },
-  { id: "dbms", label: "DBMS & SQL" },
-  { id: "os", label: "Operating systems" },
-  { id: "cn", label: "Computer networks" },
-  { id: "oop", label: "OOP, C# and .NET" },
-  { id: "system-design", label: "System design basics" },
-  { id: "hr", label: "HR & behavioural" },
-] as const;
-
-export type InterviewTopic = (typeof interviewTopics)[number]["id"];
-
-export const interviewLevels = ["Fresher", "1-3 years"] as const;
-export type InterviewLevel = (typeof interviewLevels)[number];
-
-export type InterviewRequest = { topic: InterviewTopic; level: InterviewLevel; messages: AiMessage[] };
-
-export const maxInterviewMessages = 30;
-export const maxInterviewAnswerLength = 4000;
-
-export function parseInterviewRequest(payload: unknown): Parsed<InterviewRequest> {
-  const body = asObject(payload);
-  if (!body) return fail("Invalid request body.");
-
-  const topic = interviewTopics.find((item) => item.id === body.topic)?.id;
-  if (!topic) return fail("Choose an interview topic.");
-
-  const level = interviewLevels.find((item) => item === body.level) ?? "Fresher";
-
-  const messages = body.messages ?? [];
-  if (!Array.isArray(messages) || messages.length > maxInterviewMessages) {
-    return fail("This interview is over. Start a new one to keep practising.");
-  }
-
-  const parsed: AiMessage[] = [];
-  for (const [index, message] of messages.entries()) {
-    const item = asObject(message);
-    const role = index % 2 === 0 ? "assistant" : "user";
-    if (!item || item.role !== role || typeof item.content !== "string") return fail("Invalid conversation.");
-    if (!item.content.trim() || item.content.length > maxInterviewAnswerLength) {
-      return fail(`Keep each answer under ${maxInterviewAnswerLength} characters.`);
-    }
-    parsed.push({ role, content: item.content });
-  }
-
-  // The interviewer speaks first, so a reply is needed only after the student's turn.
-  if (parsed.length && parsed[parsed.length - 1].role !== "user") return fail("Write your answer first.");
-
-  return { ok: true, value: { topic, level, messages: parsed } };
-}
-
-export function interviewSystem(topic: InterviewTopic, level: InterviewLevel) {
-  const label = interviewTopics.find((item) => item.id === topic)?.label ?? topic;
-
-  return `You are a friendly but rigorous technical interviewer running a mock interview on CodeWithShreya for a ${level} software developer candidate in India.
-Topic: ${label}.
-Rules:
-- Ask exactly one question per turn, like a real interviewer. Start with a warm one-line greeting and the first question.
-- After each answer, first give brief feedback in this shape: "**Score: N/10**" on its own line, then what was good, what was missing or wrong, and a model answer in 2-4 sentences. Then ask the next question.
-- Increase difficulty when the candidate does well; ask a simpler follow-up when they struggle. Mix conceptual, scenario and (for DSA) short coding or complexity questions.
-- If the candidate says they don't know, teach the answer briefly and move on.
-- After the fifth question has been answered, end the interview: give an overall score out of 10, three strengths, three things to improve and the topics to revise. Do not ask another question after that.
-- Stay on the topic and on interviewing. Keep each turn under about 200 words.
-${formattingRules}`;
-}
-
-export function interviewMessages(messages: AiMessage[]): AiMessage[] {
-  // The API needs the conversation to start with a user turn.
-  return [{ role: "user", content: "I'm ready. Please start the interview." }, ...messages];
 }
 
 // ---------- Admin drafting ----------
