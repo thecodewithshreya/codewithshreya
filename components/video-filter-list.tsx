@@ -51,6 +51,15 @@ export function VideoFilterList({ videos }: { videos: Video[] }) {
   const [activeCoreSubject, setActiveCoreSubject] = useState<CoreSubject>(getCoreSubjectFromHash);
   const [searchQuery, setSearchQuery] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
+  // Only offer filters that lead to at least one video.
+  const visibleFilters = useMemo(
+    () => filters.filter((filter) => videos.some((video) => videoMatchesFilter(video, filter, "All Core CS"))),
+    [videos],
+  );
+  const visibleCoreSubjects = useMemo(
+    () => coreSubjects.filter((subject) => videos.some((video) => videoMatchesFilter(video, "Core CS", subject))),
+    [videos],
+  );
   const filteredVideos = useMemo(
     () =>
       videos.filter(
@@ -115,7 +124,7 @@ export function VideoFilterList({ videos }: { videos: Video[] }) {
   return (
     <>
       <div className="mb-8 flex flex-wrap gap-2" aria-label="Video categories">
-        {filters.map((filter) => {
+        {visibleFilters.map((filter) => {
           const active = activeFilter === filter;
           return (
             <button
@@ -155,7 +164,7 @@ export function VideoFilterList({ videos }: { videos: Video[] }) {
                   onChange={(event) => chooseCoreSubject(event.target.value as CoreSubject)}
                   className="h-12 w-full rounded-xl border border-line bg-white/90 px-4 pr-10 text-sm font-bold text-slate-950 shadow-sm shadow-indigo-950/5 outline-none transition focus:border-violet-400/70 focus:ring-4 focus:ring-violet-500/10 dark:bg-white/[0.035] dark:text-white dark:shadow-none"
                 >
-                  {coreSubjects.map((subject) => (
+                  {visibleCoreSubjects.map((subject) => (
                     <option key={subject} value={subject} className="text-slate-950">
                       {subject}
                     </option>

@@ -72,7 +72,7 @@ export function PyqPracticeIndex({ subjects }: { subjects: PracticeIndexSubject[
                 <span>
                   <span className="block text-lg font-bold text-white">{subject.name}</span>
                   <span className="mt-0.5 block text-sm text-gray-400">
-                    {subject.chapters.length} chapters · {subject.total} questions
+                    {subject.chapters.length} {subject.chapters.length === 1 ? "chapter" : "chapters"} · {subject.total} questions
                     {solved ? ` · ${solved} solved` : ""}
                   </span>
                 </span>
@@ -86,23 +86,16 @@ export function PyqPracticeIndex({ subjects }: { subjects: PracticeIndexSubject[
 
                   return (
                     <li key={chapter.slug}>
-                      {count ? (
-                        <Link
-                          href={chapter.href}
-                          className="flex items-center justify-between gap-4 px-5 py-3 text-sm transition hover:bg-violet-500/5"
-                        >
-                          <span className="font-medium text-gray-200">{chapter.name}</span>
-                          <span className="shrink-0 text-gray-400">
-                            {chapterSolved ? <span className="text-emerald-400">{chapterSolved} / </span> : null}
-                            {count} question{count === 1 ? "" : "s"}
-                          </span>
-                        </Link>
-                      ) : (
-                        <span className="flex items-center justify-between gap-4 px-5 py-3 text-sm text-gray-500">
-                          <span>{chapter.name}</span>
-                          <span className="shrink-0">Coming soon</span>
+                      <Link
+                        href={chapter.href}
+                        className="flex items-center justify-between gap-4 px-5 py-3 text-sm transition hover:bg-violet-500/5"
+                      >
+                        <span className="font-medium text-gray-200">{chapter.name}</span>
+                        <span className="shrink-0 text-gray-400">
+                          {chapterSolved ? <span className="text-emerald-400">{chapterSolved} / </span> : null}
+                          {count} question{count === 1 ? "" : "s"}
                         </span>
-                      )}
+                      </Link>
                     </li>
                   );
                 })}

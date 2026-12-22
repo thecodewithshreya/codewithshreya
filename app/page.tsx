@@ -4,8 +4,10 @@ import { ArrowRight, BookOpen, Code2, PenLine, PlayCircle } from "lucide-react";
 import { ArticleCard } from "@/components/content-cards";
 import { DailyQuestionCard } from "@/components/daily-question-card";
 import { SectionHeading } from "@/components/section-heading";
+import { SubjectNotesGrid } from "@/components/subject-notes";
 import { SubjectCard } from "@/components/subject-cards";
 import { getDailyQuestion } from "@/lib/daily-question";
+import { gateNotes } from "@/lib/notes";
 import { staticPyqPapers } from "@/lib/pyq";
 import { getSiteContent, subjectsWithContent } from "@/lib/site-content";
 import { subjects, tracks } from "@/lib/subjects";
@@ -29,6 +31,7 @@ export default async function Home() {
     content,
     subjects.filter((subject) => subject.tracks.length > 1),
   );
+  const notes = gateNotes(articles);
   const daily = getDailyQuestion();
   // Four ways to learn, each one click from the home page.
   const paths = [
@@ -78,6 +81,22 @@ export default async function Home() {
               {articles.slice(0, 9).map((article) => (
                 <ArticleCard key={article.slug ?? article.title} article={article} />
               ))}
+            </div>
+          </div>
+        </section>
+      ) : null}
+
+      {notes.length ? (
+        <section className="border-b border-line py-16">
+          <div className="container-page">
+            <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+              <SectionHeading eyebrow="Notes" title="GATE notes by subject" />
+              <Link href="/notes" className="button-secondary shrink-0">
+                All notes <ArrowRight size={16} />
+              </Link>
+            </div>
+            <div className="mt-8">
+              <SubjectNotesGrid groups={notes} />
             </div>
           </div>
         </section>

@@ -13,6 +13,7 @@ const prepLinks = [
 ];
 
 const productLinks = [
+  ["GATE notes", "/notes"],
   ["Articles", "/blog"],
   ["Video Lessons", "/videos"],
   ["Online Compiler", "/compiler"],

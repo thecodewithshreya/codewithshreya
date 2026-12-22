@@ -18,6 +18,10 @@ type BlogFilter = (typeof filters)[number];
 export function BlogFilterList({ articles }: { articles: Article[] }) {
   const [activeFilter, setActiveFilter] = useState<BlogFilter>("All articles");
 
+  const visibleFilters = useMemo(
+    () => filters.filter((filter) => articles.some((article) => articleMatchesFilter(article, filter))),
+    [articles],
+  );
   const filteredArticles = useMemo(
     () => articles.filter((article) => articleMatchesFilter(article, activeFilter)),
     [activeFilter, articles],
@@ -26,7 +30,7 @@ export function BlogFilterList({ articles }: { articles: Article[] }) {
   return (
     <>
       <div className="flex flex-wrap gap-2">
-        {filters.map((filter) => (
+        {visibleFilters.map((filter) => (
           <button
             key={filter}
             type="button"

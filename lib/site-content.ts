@@ -7,6 +7,9 @@ export async function getSiteContent(): Promise<SubjectContent> {
   return { articles, videos, quizzes };
 }
 
+// Subjects that have at least one article, video or quiz.
 export function subjectsWithContent(all: SubjectContent, list: Subject[] = subjects) {
-  return list.map((subject) => ({ subject, content: contentForSubject(subject, all) }));
+  return list
+    .map((subject) => ({ subject, content: contentForSubject(subject, all) }))
+    .filter(({ content }) => content.articles.length + content.videos.length + content.quizzes.length > 0);
 }

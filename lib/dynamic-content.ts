@@ -66,8 +66,10 @@ export async function getAllArticles(): Promise<ArticleSummary[]> {
   return [...(await getDynamicArticles()), ...articles.filter((article) => article.slug)];
 }
 
+// Entries without a YouTube video are planned lessons and are not shown.
 export async function getAllVideos(): Promise<VideoSummary[]> {
-  return [...(await getDynamicVideos()), ...videos];
+  const all: VideoSummary[] = [...(await getDynamicVideos()), ...videos];
+  return all.filter((video) => video.youtubeId || video.youtubePlaylistId || video.youtubeUrl);
 }
 
 export async function getAllQuizzes(): Promise<QuizSummary[]> {

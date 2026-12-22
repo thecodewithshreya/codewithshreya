@@ -16,21 +16,22 @@ export const dynamic = "force-dynamic";
 
 export default async function PyqPracticePage() {
   const questions = await getPracticeQuestions();
-  const subjects: PracticeIndexSubject[] = pyqSubjects.map((subject) => {
+  const subjects: PracticeIndexSubject[] = pyqSubjects.flatMap((subject) => {
     const chapters = subject.chapters.map((chapter) => ({
       slug: chapter.slug,
       name: chapter.name,
       href: practiceHref(subject.slug, chapter.slug),
       ids: questionsForChapter(questions, subject.slug, chapter.slug).map((question) => question.id),
-    }));
+    })).filter((chapter) => chapter.ids.length);
+    if (!chapters.length) return [];
 
-    return {
+    return [{
       slug: subject.slug,
       name: subject.name,
       href: practiceHref(subject.slug),
       total: chapters.reduce((sum, chapter) => sum + chapter.ids.length, 0),
       chapters,
-    };
+    }];
   });
 
   return (
@@ -45,7 +46,7 @@ export default async function PyqPracticePage() {
             Topic-wise GATE CSE practice
           </h1>
           <p className="mt-3 max-w-2xl text-gray-400">
-            {questions.length} questions from past GATE papers, sorted into {pyqSubjects.length} subjects. Pick a
+            {questions.length} questions from past GATE papers, sorted into {subjects.length} subjects. Pick a
             chapter, answer each question, then read the worked solution. Your progress is saved in this browser.
           </p>
         </header>

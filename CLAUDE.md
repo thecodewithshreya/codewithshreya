@@ -47,6 +47,8 @@ The blog is the main focus: its section comes first on the home page, right afte
 
 The site serves two audiences: GATE CSE (`/gate`) and job/interview prep (`/interview-prep`). `lib/subjects.ts` defines both tracks and the subject list; each subject names its tracks, the article categories, video subjects (a video's `subject`, else its `topic`) and static quiz slugs that belong to it. `/topics` lists subjects and `/topics/[slug]` is a hub page built by `contentForSubject` over the merged content (`lib/site-content.ts`). A new article category or video subject must be added to a subject; `lib/subjects.test.ts` fails if published content has no subject. The home page and `/gate` show a question of the day (`lib/daily-question.ts`, chosen by India date from the static quiz bank). Social profile URLs live in `lib/social.ts`; empty ones are hidden.
 
+Notes (`/notes` and a home section) are the articles grouped by GATE subject (`lib/notes.ts`), not a separate content type. Empty items are hidden by rule and appear once they have content: note subjects, subject cards, blog and video filters, PYQ practice subjects and chapters, and video entries without a YouTube link (`getAllVideos`).
+
 Site search (`/search?q=`, `lib/search.ts`) runs over these merged lists (title/category/excerpt etc., not full article bodies).
 
 ### Blog articles

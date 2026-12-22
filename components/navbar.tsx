@@ -19,6 +19,7 @@ const items: NavItem[] = [
     label: "Learn",
     links: [
       { href: "/topics", label: "Subjects", description: "Everything for one subject in one place" },
+      { href: "/notes", label: "Notes", description: "GATE notes, subject by subject" },
       { href: "/blog", label: "Articles", description: "Clear written explanations" },
       { href: "/videos", label: "Videos", description: "Lectures and walkthroughs" },
     ],
