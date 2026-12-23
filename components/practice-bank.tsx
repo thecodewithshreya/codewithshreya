@@ -46,7 +46,7 @@ export function PracticeBank() {
   }
 
   return (
-    <div className="grid gap-6">
+    <div className="grid grid-cols-1 gap-6">
       <div role="group" aria-label="Question type" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {practiceKinds.map(({ kind: value, label }) => {
           const active = value === kind;
