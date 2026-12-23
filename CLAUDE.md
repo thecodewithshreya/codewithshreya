@@ -67,6 +67,8 @@ Site search (`/search?q=`, `lib/search.ts`) runs over these merged lists (title/
 
 Static quizzes (with their questions) live in `lib/quizzes.ts`; `lib/data.ts` derives its quiz summaries from them. Admin quizzes store questions in the `DynamicQuiz.items` JSON column. `/quizzes/[slug]` resolves a static slug first, then a dynamic quiz by id (`getQuizBySlug`). The admin UI edits questions as plain text (`Q:` / `-` / `*` / `>` / `@`), parsed and serialized by `lib/quiz-format.ts`; always read stored JSON through `normalizeQuizItems`.
 
+`/practice` is a separate bank of original questions by type (MCQ, MSQ, numerical, C code output) in `lib/practice-questions.ts`, played by `components/practice-bank.tsx` with the PYQ question card. Never file past GATE questions there; those belong in `lib/pyq/`. Run every C program before adding it.
+
 ### English module (`/english`)
 
 Vocabulary preparation for SSC, Banking, Railway, DSSSB, RCFL and BECIL, all under `lib/english/`, `components/english/`, `app/english/` and `app/api/english/` (+ `app/api/admin/english/`).

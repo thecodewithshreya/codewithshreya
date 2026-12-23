@@ -11,6 +11,15 @@ export const articles = [
     slug: "docker-from-zero-to-advanced",
   },
   {
+    category: "DevOps",
+    title: "Docker notes: take a React app from Dockerfile to Docker Hub and AWS EC2",
+    excerpt:
+      "Hands-on Docker notes: write a Dockerfile for a React app, learn the image and container commands, compare bind mounts and volumes, push to Docker Hub and run it on AWS EC2.",
+    date: "10 min read",
+    color: "from-cyan-500/30 to-blue-500/5",
+    slug: "docker-notes-react-app-to-aws-ec2",
+  },
+  {
     category: "Operating Systems",
     title: "How I fixed a full C drive on Windows 11 (and gave it 100 GB from D)",
     excerpt:

@@ -22,7 +22,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "weekly",
       priority: 1,
     },
-    ...["/gate", "/notes", "/interview-prep", "/topics"].map((path) => ({
+    ...["/gate", "/notes", "/practice", "/interview-prep", "/topics"].map((path) => ({
       url: `${baseUrl}${path}`,
       lastModified,
       changeFrequency: "weekly" as const,

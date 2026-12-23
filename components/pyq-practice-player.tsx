@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowLeft, ArrowRight, CheckCircle2, Circle, Eye, RotateCcw, Square, SquareCheck, XCircle } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { ExplainWithAi } from "@/components/ai-help";
 import { chapterLabel, formatRange, isCorrect, type PyqQuestion } from "@/lib/pyq-practice";
@@ -15,7 +16,8 @@ import {
 } from "@/lib/progress";
 
 type Filter = { year: string; marks: string; status: "all" | "new" | "wrong" };
-type Response = number[] | string;
+export type PracticeResponse = number[] | string;
+type Response = PracticeResponse;
 
 const typeLabel = { mcq: "Single choice", msq: "Multiple select", nat: "Numerical answer" } as const;
 
@@ -223,8 +225,12 @@ export function PyqPracticePlayer({
   );
 }
 
-function QuestionCard({
+// Also used by components/practice-bank.tsx, which adds code and a link to the note.
+export function QuestionCard({
   question,
+  code,
+  noteHref,
+  explainWithAi = true,
   number,
   total,
   showChapter,
@@ -236,6 +242,9 @@ function QuestionCard({
   onRetry,
 }: {
   question: PyqQuestion;
+  code?: string;
+  noteHref?: string;
+  explainWithAi?: boolean;
   number: number;
   total: number;
   showChapter: boolean;
@@ -273,6 +282,11 @@ function QuestionCard({
       <p className={`${showChapter ? "mt-2" : "mt-5"} whitespace-pre-wrap text-lg font-semibold leading-relaxed`}>
         {question.question}
       </p>
+      {code ? (
+        <pre className="mt-4 overflow-x-auto rounded-md border border-line bg-ink p-4 font-mono text-sm leading-6 text-gray-200">
+          <code>{code}</code>
+        </pre>
+      ) : null}
 
       {question.type === "nat" ? (
         <label className="mt-5 block text-sm font-semibold text-gray-400">
@@ -355,17 +369,24 @@ function QuestionCard({
               <p className="mt-1 whitespace-pre-wrap text-gray-400">{question.explanation}</p>
             </>
           ) : null}
-          <ExplainWithAi
-            wrong={hasResponse && !correct}
-            payload={{
-              question: question.question,
-              options: question.options,
-              correct: answerText(question),
-              chosen: hasResponse ? responseText(question, response ?? []) : "",
-              explanation: question.explanation,
-              source: `${question.paper}, ${question.marks} mark${question.marks === 1 ? "" : "s"}`,
-            }}
-          />
+          {noteHref ? (
+            <Link href={noteHref} className="mt-3 inline-block font-medium text-violet-300 hover:underline">
+              Read the note on this topic
+            </Link>
+          ) : null}
+          {explainWithAi ? (
+            <ExplainWithAi
+              wrong={hasResponse && !correct}
+              payload={{
+                question: question.question,
+                options: question.options,
+                correct: answerText(question),
+                chosen: hasResponse ? responseText(question, response ?? []) : "",
+                explanation: question.explanation,
+                source: `${question.paper}, ${question.marks} mark${question.marks === 1 ? "" : "s"}`,
+              }}
+            />
+          ) : null}
         </div>
       ) : null}
 

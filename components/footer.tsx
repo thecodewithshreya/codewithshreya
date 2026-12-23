@@ -18,6 +18,7 @@ const productLinks = [
   ["Video Lessons", "/videos"],
   ["Online Compiler", "/compiler"],
   ["Practice Quizzes", "/quizzes"],
+  ["Practice by Type", "/practice"],
   ["Developer Tools", "/tools"],
 ];
 

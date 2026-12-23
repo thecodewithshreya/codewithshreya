@@ -1,0 +1,303 @@
+# Docker notes: take a React app from Dockerfile to Docker Hub and AWS EC2
+
+Your React app runs on your laptop. How do you get that same app, with the same Node version and the same packages, running on a cloud server where you never install Node at all?
+
+That is the path these notes follow: write a Dockerfile, build an image, run it, tag versions, push it to Docker Hub, and pull it onto an AWS EC2 server. Along the way you get the everyday commands and the difference between a bind mount and a volume.
+
+They are based on the [Docker full course in Hindi by Code Step By Step](https://www.youtube.com/watch?v=sKOs4uE-ClM) (2 h 22 min). The wording and examples are my own, and a few points are corrected or added where the video's shortcut can bite you. For layers, networks, Compose with a database and secrets, read [Docker from zero to advanced](/blog/docker-from-zero-to-advanced).
+
+## The idea in one minute
+
+A project depends on exact versions: Node, React, a database driver. Six months later a new teammate installs the latest of everything, and something breaks. Docker packs the right versions together with your code.
+
+- **Dockerfile:** the text file with build instructions.
+- **Image:** the read-only package built from it. To change it, you build a new one.
+- **Container:** a running, isolated process started from an image. One image can start many containers.
+
+Isolation is why three apps needing Node 22, 24 and 26 can run on one laptop. Each uses the Node inside its own image, whatever is installed on your computer.
+
+**Interview favourite, container vs virtual machine:** each VM runs its own operating system and kernel. Containers share the host's kernel, so they start faster and use fewer resources.
+
+Two names also get mixed up. **Docker Desktop** is the app on your computer that includes the Docker engine and a visual interface. **Docker Hub** is the online registry where images are stored and shared. A Linux server normally has only the engine, which is why the terminal commands matter.
+
+## Write the Dockerfile
+
+The example is a React app made with Vite. In the project root, create a file named exactly `Dockerfile`:
+
+```dockerfile
+FROM node:24-alpine
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY . .
+EXPOSE 5173
+CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0", "--strictPort"]
+```
+
+- `FROM` picks the base image. A fixed major version is safer than `latest`, which changes over time.
+- `COPY package*.json ./` copies both `package.json` and `package-lock.json`.
+- `npm ci` installs the exact versions in the lockfile.
+- `EXPOSE` only documents the port. It does not open it.
+- `--host 0.0.0.0` makes Vite accept connections from outside the container. Without it, the published port reaches nothing.
+- `--strictPort` makes Vite stop with an error if 5173 is busy, instead of quietly moving to 5174.
+
+Copying the package files first lets Docker reuse the installed packages when only your code changes. It does **not** keep your local `node_modules` out of the image. For that, add a `.dockerignore`:
+
+```text
+node_modules
+dist
+.git
+.env
+```
+
+This matters because `COPY . .` would otherwise overwrite the container's packages with the ones built for your operating system.
+
+## Build it and run it
+
+```bash
+docker build -t react-app:v1 .
+docker run -d --name react-v1 -p 8083:5173 react-app:v1
+```
+
+In the first command, `-t` names the image and `.` says the project files are in this folder. In the second, `-d` runs the container in the background and `--name` replaces the random name Docker would choose.
+
+Read `-p 8083:5173` as **your computer : container**. Open `http://localhost:8083`, not 5173. The right-hand number must match the port the app listens on. A wrong number there still starts the container, but the page never loads.
+
+You can also write `-p 0:5173`. Docker then picks a free port, and `docker port react-v1` tells you which one.
+
+<ArticleQuiz
+  question="You run a container with -p 8083:5173. Which address opens the app in your browser?"
+  options={[
+    "http://localhost:5173",
+    "http://localhost:8083",
+    "Both addresses",
+    "Neither, until EXPOSE 8083 is added"
+  ]}
+  answer="http://localhost:8083"
+/>
+
+## Commands to remember
+
+Images:
+
+```bash
+docker image ls                    # list images
+docker image inspect react-app:v1  # full details
+docker image pull node:24-alpine   # download from Docker Hub
+docker image rm react-app:v1       # delete an image
+```
+
+Containers:
+
+```bash
+docker ps                  # running containers
+docker ps -a               # all containers, including stopped ones
+docker stop react-v1
+docker start react-v1
+docker pause react-v1      # freeze it; docker unpause resumes it
+docker logs react-v1       # what the app printed
+docker stats               # live CPU and memory use
+docker top react-v1        # processes inside the container
+docker port react-v1       # port mapping
+docker inspect react-v1    # full details
+docker rm react-v1         # delete a stopped container
+```
+
+`docker run` creates a **new** container. `docker start` restarts an existing one. Using `run` again with the same name fails because the name is taken.
+
+Order matters when deleting: stop the container, remove it, then remove its image. Docker refuses to delete an image that a container still uses.
+
+To clean up in bulk, use `docker system prune -a`. Read its warning first: it removes all stopped containers, unused networks, build cache and **every image no container uses**, not just old ones.
+
+## Version your images
+
+An image never changes, so each release gets a new tag. Edit the app, then build again:
+
+```bash
+docker build -t react-app:v2 .
+docker run -d --name react-v2 -p 8070:5173 react-app:v2
+docker image ls react-app
+```
+
+Now v1 is on port 8083 and v2 on port 8070, side by side. If v2 has a bug, v1 is still there to run.
+
+Leave the tag out and Docker uses `latest`. That is only a default label. It does not mean "the newest image", so building `v3` does not move `latest`.
+
+## Bind mount or volume?
+
+Both connect a container to files outside it, but they solve different problems.
+
+<table>
+  <thead>
+    <tr>
+      <th></th>
+      <th>Bind mount</th>
+      <th>Volume</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>What it connects</td>
+      <td>A folder you choose on your computer</td>
+      <td>Storage that Docker manages</td>
+    </tr>
+    <tr>
+      <td>Use it for</td>
+      <td>Editing code live during development</td>
+      <td>Databases, uploads, data that must survive</td>
+    </tr>
+    <tr>
+      <td>Left side of -v</td>
+      <td>A path</td>
+      <td>A name</td>
+    </tr>
+  </tbody>
+</table>
+
+### Bind mount: see code changes without rebuilding
+
+```bash
+docker run -d --name react-dev -p 7100:5173 \
+  -v "$(pwd)/src:/app/src" react-app:v2
+```
+
+In PowerShell, write it on one line and use `"${PWD}/src:/app/src"`. Your `src` folder now appears at `/app/src` in the container, so an edit you save is visible there at once.
+
+If the browser doesn't update on Windows, the mount is probably fine: Vite's file watching doesn't notice edits made from the Windows side of WSL 2. Keep the project inside the WSL file system, or set `server.watch.usePolling` to `true` in the Vite config, at the cost of more CPU.
+
+### Volume: keep data after the container is gone
+
+This small test proves it. One container writes a file and is deleted. A different one reads it:
+
+```bash
+docker volume create demo-data
+docker run --name writer -v demo-data:/data alpine sh -c "echo 'still here' > /data/hello.txt"
+docker rm writer
+docker run --rm -v demo-data:/data alpine cat /data/hello.txt
+```
+
+The last command prints `still here`. The file lived in the volume, not in the `writer` container.
+
+<ArticleQuiz
+  question="A Postgres container must keep its data when you replace it with a newer one. What should you use?"
+  options={[
+    "A new image tag",
+    "A named volume",
+    "docker pause",
+    "Only the container's own file system"
+  ]}
+  answer="A named volume"
+/>
+
+## Compose: put the commands in a file
+
+Instead of retyping `build` and `run`, describe them once in `compose.yaml` (the older name `docker-compose.yml` also works):
+
+```yaml
+services:
+  web:
+    build: .
+    ports:
+      - "7373:5173"
+```
+
+```bash
+docker compose up -d --build   # build and start
+docker compose down            # stop and remove
+```
+
+Run both from the folder that holds the file. Indentation is part of YAML, so use spaces, not tabs. The old `version:` line at the top is no longer needed. Add more entries under `services` and one command starts them all.
+
+## Push the image to Docker Hub
+
+A server can't see images on your laptop. A registry sits between them, much like GitHub does for code.
+
+Before pushing this app, change what the image runs. The Dockerfile so far starts Vite's **development** server, which is right for learning but not for visitors. For a public site, build the static files and let Nginx serve them. Save this as `Dockerfile.prod`:
+
+```dockerfile
+FROM node:24-alpine AS build
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY . .
+RUN npm run build
+
+FROM nginx:alpine
+COPY --from=build /app/dist /usr/share/nginx/html
+EXPOSE 80
+```
+
+Create a free Docker Hub account and a repository named `react-app`. Then, with your own username in place of `yourname`:
+
+```bash
+docker login
+docker build --platform linux/amd64 -f Dockerfile.prod -t yourname/react-app:v1 .
+docker push yourname/react-app:v1
+```
+
+The name must start with your username, because that is how Docker knows where to push. If the image already exists under another name, add the full one with `docker tag react-app:v1 yourname/react-app:v1`.
+
+**Why `--platform`?** Docker Desktop builds Linux images on Windows and macOS alike, so the operating system is not the issue. The processor is. An Apple silicon Mac builds for `arm64`, while many EC2 servers are `amd64`. On a mismatch, the container fails with `exec format error`.
+
+Public repositories can be downloaded by anyone, so choose private for personal or client work.
+
+## Run it on AWS EC2
+
+EC2 rents you a virtual machine. In the AWS console:
+
+1. Launch an instance with **Amazon Linux 2023** and a 64-bit x86 type. Check the price shown, because free usage depends on your account.
+2. In its security group, add an inbound rule for **HTTP, port 80**, from anywhere. This is the step people forget.
+3. Select the instance, choose **Connect**, and open the browser terminal. It uses SSH, so port 22 must be allowed too.
+
+In that terminal:
+
+```bash
+sudo dnf install -y docker
+sudo systemctl enable --now docker
+sudo docker run -d --name react-app --restart unless-stopped -p 80:80 yourname/react-app:v1
+```
+
+`enable --now` starts Docker immediately and again after every reboot. `docker run` pulls the image by itself if it isn't there. For a private repository, run `sudo docker login` first.
+
+Open `http://` followed by the instance's public IP address. It must be `http`, since nothing is set up for `https` yet. Your React app is live, and you never installed Node, npm or Git on the server.
+
+When you finish practising, **terminate the instance** so it doesn't keep costing money.
+
+## The same steps for a Node API
+
+Only the last lines of the Dockerfile change, because a Node API runs its own server:
+
+```dockerfile
+FROM node:24-alpine
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --omit=dev
+COPY . .
+EXPOSE 3000
+CMD ["node", "app.js"]
+```
+
+Build, run with `-p 7700:3000`, tag and push exactly as before. That is the real benefit: once an app is an image, the commands stay the same.
+
+## When it doesn't work
+
+- **The page doesn't load locally.** Check `docker ps`, then the port numbers, then `docker logs`. For Vite, check `--host 0.0.0.0`.
+- **"Conflict. The container name is already in use."** Remove the old container or choose another name.
+- **"No configuration file provided."** You ran Compose in the wrong folder, or the file name is wrong.
+- **Push is denied.** Run `docker login`, and check that the image name starts with your username.
+- **EC2 page times out.** The port 80 rule is missing, or the browser switched to `https`.
+
+## Find a topic in the video
+
+- [7:31](https://www.youtube.com/watch?v=sKOs4uE-ClM&t=451s) Install Docker Desktop
+- [12:48](https://www.youtube.com/watch?v=sKOs4uE-ClM&t=768s) Architecture and the Docker flow
+- [30:47](https://www.youtube.com/watch?v=sKOs4uE-ClM&t=1847s) Dockerfile for React
+- [51:47](https://www.youtube.com/watch?v=sKOs4uE-ClM&t=3107s) Image commands, then container commands
+- [1:09:34](https://www.youtube.com/watch?v=sKOs4uE-ClM&t=4174s) Image versions
+- [1:18:06](https://www.youtube.com/watch?v=sKOs4uE-ClM&t=4686s) Bind mounts, then volumes
+- [1:37:14](https://www.youtube.com/watch?v=sKOs4uE-ClM&t=5834s) Docker Compose
+- [1:45:39](https://www.youtube.com/watch?v=sKOs4uE-ClM&t=6339s) Push to Docker Hub
+- [1:57:14](https://www.youtube.com/watch?v=sKOs4uE-ClM&t=7034s) Deploy to EC2
+- [2:08:48](https://www.youtube.com/watch?v=sKOs4uE-ClM&t=7728s) Node.js example
+
+**Your challenge:** build `v1` of a small app, change one line, build `v2`, and run both on different ports. Then delete the `v2` container and bring it back with one command. If you can do that without looking, you understand images and containers.

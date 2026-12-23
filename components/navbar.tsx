@@ -28,6 +28,7 @@ const items: NavItem[] = [
     label: "Practice",
     links: [
       { href: "/quizzes", label: "Quizzes", description: "Topic quizzes with explanations" },
+      { href: "/practice", label: "Practice by type", description: "MCQ, MSQ, numerical and code output" },
       { href: "/pyq/practice", label: "Topic-wise PYQs", description: "GATE questions by chapter, with solutions" },
       { href: "/pyq", label: "GATE papers", description: "Previous year question papers" },
     ],
